@@ -2,6 +2,7 @@ package monopoly;
 
 import partida.*;
 import java.util.ArrayList;
+import monopoly.edificios.Edificio;
 import java.util.HashMap;
 
 

@@ -3,6 +3,7 @@ package monopoly;
 import partida.*;
 import java.util.ArrayList;
 import java.util.Iterator;
+import monopoly.edificios.*;
 
 public class Casilla {
 
@@ -632,7 +633,13 @@ public class Casilla {
         banca.sumarFortuna(precio);
         jugador.registrarDineroInvertido(precio);
 
-        Edificio edificio = new Edificio(tipo, this, jugador, precio);
+        Edificio edificio;
+        switch (tipo.toLowerCase()) {
+            case "casa":    edificio = new Casa(this, jugador, precio); break;
+            case "hotel":   edificio = new Hotel(this, jugador, precio); break;
+            case "piscina": edificio = new Piscina(this, jugador, precio); break;
+            default:        edificio = new PistaDeporte(this, jugador, precio); break;
+        }
         edificios.add(edificio);
 
         System.out.println("Se ha edificado un/a " + tipo + " en " + this.nombre + ". La fortuna de "

@@ -3,6 +3,7 @@ package partida;
 import java.util.ArrayList;
 
 import monopoly.*;
+import monopoly.edificios.Edificio;
 
 
 public class Jugador {
