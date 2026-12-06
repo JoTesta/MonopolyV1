@@ -1,150 +1,130 @@
 package monopoly;
 
+import monopoly.casillas.Propiedad;
+import monopoly.casillas.Solar;
 import partida.*;
 import java.util.ArrayList;
 
-
-public class Grupo {
+/* Grupo de solares del mismo color (requisito 26).
+ * Hereda de Casilla y tiene una relación de COMPOSICIÓN con Propiedad:
+ * un grupo tiene una lista de propiedades.
+ */
+public class Grupo extends Casilla {
 
     //Atributos
-    private ArrayList<Casilla> miembros; //Casillas miembros del grupo.
-    private String colorGrupo; //Color del grupo
-    private int numCasillas; //Número de casillas del grupo.
+    private ArrayList<Propiedad> miembros; //Propiedades miembro del grupo.
+    private String colorGrupo;             //Color del grupo (código ANSI)
     private float rentabilidad;
 
-    //Constructor vacío.
-    public Grupo() {
-        this.miembros = new ArrayList<Casilla>();
-        this.colorGrupo = "";
-        this.numCasillas = 0;
+    /*Constructor para cuando el grupo está formado por DOS SOLARES:
+     * Requiere como parámetros los dos solares miembro y el color del grupo.
+     */
+    public Grupo(Solar sol1, Solar sol2, String colorGrupo) {
+        super(nombreDeColor(colorGrupo), 0);   // un grupo no ocupa posición en el tablero
+        this.miembros = new ArrayList<>();
+        this.colorGrupo = colorGrupo;
         this.rentabilidad = 0;
+        anhadirSolar(sol1);
+        anhadirSolar(sol2);
     }
 
-    /*Constructor para cuando el grupo está formado por DOS CASILLAS:
-    * Requiere como parámetros las dos casillas miembro y el color del grupo.
+    /*Constructor para cuando el grupo está formado por TRES SOLARES:
+     * Requiere como parámetros los tres solares miembro y el color del grupo.
      */
-    public Grupo(Casilla cas1, Casilla cas2, String colorGrupo) {
-        //inicializar
-        this.miembros = new ArrayList<Casilla>();
-        this.colorGrupo = colorGrupo;
-        this.numCasillas = 2;
-
-        //añado las casillas a la lista
-        this.miembros.add(cas1);
-        this.miembros.add(cas2);
-
-        //vinculo el grupo a las casillas.
-        if (cas1!=null){
-            cas1.setGrupo(this);
-        }
-        if (cas2!=null){
-            cas2.setGrupo((this));
-        }
+    public Grupo(Solar sol1, Solar sol2, Solar sol3, String colorGrupo) {
+        this(sol1, sol2, colorGrupo);
+        anhadirSolar(sol3);
     }
 
-    /*Constructor para cuando el grupo está formado por TRES CASILLAS:
-    * Requiere como parámetros las tres casillas miembro y el color del grupo.
+    /* Método que añade un solar al grupo y vincula el grupo al solar.
+     * Parámetro: solar que se quiere añadir.
      */
-    public Grupo(Casilla cas1, Casilla cas2, Casilla cas3, String colorGrupo) {
-        this.miembros = new ArrayList<Casilla>();
-        this.colorGrupo = colorGrupo;
-        this.numCasillas = 3;
-
-        //añado las casillas a la lista
-        this.miembros.add(cas1);
-        this.miembros.add(cas2);
-        this.miembros.add(cas3);
-
-        //vinculo el grupo a las casillas.
-        if (cas1!=null){
-            cas1.setGrupo(this);
-        }
-        if (cas2!=null){
-            cas2.setGrupo((this));
-        }
-        if (cas3!=null){
-            cas3.setGrupo(this);
+    public void anhadirSolar(Solar solar) {
+        if (solar != null) {
+            this.miembros.add(solar);
+            solar.setGrupo(this);
         }
     }
 
-    /* Método que añade una casilla al array de casillas miembro de un grupo.
-    * Parámetro: casilla que se quiere añadir.
-     */
-    public void anhadirCasilla(Casilla miembro) {
-        if (miembro!=null){
-            this.miembros.add(miembro);
-            this.numCasillas = this.miembros.size();
-            miembro.setGrupo(this);
-        }
-    }
-
-    /*Método que comprueba si el jugador pasado tiene en su haber todas las casillas del grupo:
-    * Parámetro: jugador que se quiere evaluar.
-    * Valor devuelto: true si es dueño de todas las casillas del grupo, false en otro caso.
+    /*Método que comprueba si el jugador pasado tiene en su haber todas las propiedades del grupo:
+     * Parámetro: jugador que se quiere evaluar.
+     * Valor devuelto: true si es dueño de todas las propiedades del grupo, false en otro caso.
      */
     public boolean esDuenhoGrupo(Jugador jugador) {
-
-        //Comprobacion de que el jugador existe y el grupo no es vacio.
-        if (jugador==null || this.miembros.isEmpty()){
+        if (jugador == null || this.miembros.isEmpty()) {
             return false;
         }
-
-        //Bucle que recorre los miembros del grupo y compara su dueño con el jugador.
-        for (int i=0; i<this.miembros.size(); i++){
-            Casilla c = this.miembros.get(i);
-            if (c.getDuenho()==null || !c.getDuenho().equals(jugador)){
+        for (Propiedad p : miembros) {
+            if (!p.perteneceAJugador(jugador)) {
                 return false;
             }
         }
         return true;
     }
 
-    //Getters y setters
-    public String getColorGrupo(){
-        return this.colorGrupo;
-    }
-
-    public String getNombreGrupo() {
-
-        if (colorGrupo.equals(Valor.WHITE)) return "Blanco";
-        if (colorGrupo.equals(Valor.CYAN)) return "Cian";
-        if (colorGrupo.equals(Valor.PURPLE)) return "Rosa";
-        if (colorGrupo.equals(Valor.YELLOW)) return "Amarillo";
-        if (colorGrupo.equals(Valor.RED)) return "Rojo";
-        if (colorGrupo.equals(Valor.BLUE)) return "Azul";
-        if (colorGrupo.equals(Valor.GREEN)) return "Verde";
-        if (colorGrupo.equals(Valor.BLACK)) return "Negro";
-
-        return "";
-    }
-
-    public ArrayList<Casilla> getMiembros() {
-        return this.miembros;
-    }
-
-    public int getNumCasillas() {
-        return this.numCasillas;
-    }
-
-    public void setColorGrupo(String colorGrupo) {
-        this.colorGrupo = colorGrupo;
-    }
-
-    public float getRentabilidad(){
-        return this.rentabilidad;
-    }
-
-    public void sumarRentabilidad(float cantidad){
-        this.rentabilidad += cantidad;
-    }
-
-    public boolean tieneHipotecadas(){
-        for (Casilla c : miembros){
-            if (c.isHipotecada() == true){
+    public boolean tieneHipotecadas() {
+        for (Propiedad p : miembros) {
+            if (p.estaHipotecada()) {
                 return true;
             }
         }
         return false;
     }
 
+    // Un grupo no está en el tablero: nunca se cae en él.
+    @Override
+    public boolean evaluarCasilla(Jugador actual, Jugador banca, int tirada) {
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        String nombres = "";
+        for (Propiedad p : miembros) {
+            if (!nombres.isEmpty()) nombres += ", ";
+            nombres += p.getNombre();
+        }
+        return "{\n" +
+                "grupo: " + getNombreGrupo() + ",\n" +
+                "propiedades: [" + nombres + "]\n" +
+                "}";
+    }
+
+    // Traduce el código de color al nombre del grupo.
+    private static String nombreDeColor(String color) {
+        if (color.equals(Valor.WHITE)) return "Blanco";
+        if (color.equals(Valor.CYAN)) return "Cian";
+        if (color.equals(Valor.PURPLE)) return "Rosa";
+        if (color.equals(Valor.YELLOW)) return "Amarillo";
+        if (color.equals(Valor.RED)) return "Rojo";
+        if (color.equals(Valor.BLUE)) return "Azul";
+        if (color.equals(Valor.GREEN)) return "Verde";
+        if (color.equals(Valor.BLACK)) return "Negro";
+        return "";
+    }
+
+    //Getters y setters
+    public String getColorGrupo() {
+        return this.colorGrupo;
+    }
+
+    public String getNombreGrupo() {
+        return getNombre();
+    }
+
+    public ArrayList<Propiedad> getMiembros() {
+        return this.miembros;
+    }
+
+    public int getNumCasillas() {
+        return this.miembros.size();
+    }
+
+    public float getRentabilidad() {
+        return this.rentabilidad;
+    }
+
+    public void sumarRentabilidad(float cantidad) {
+        this.rentabilidad += cantidad;
+    }
 }

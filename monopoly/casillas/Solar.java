@@ -270,6 +270,7 @@ public final class Solar extends Propiedad {
                 "}";
     }
 
+    @Override
     public String casEnVenta() {
         return "{\n" +
                 "tipo: solar,\n" +
@@ -279,7 +280,7 @@ public final class Solar extends Propiedad {
     }
 
     // Devuelve los ids de un tipo, por ejemplo [casa-1, casa-2], o "-" si no hay.
-    public String idsEdificios(String tipo) {
+    private String idsEdificios(String tipo) {
         String ids = "";
         for (Edificio e : edificios) {
             if (e.getTipo().equals(tipo)) {

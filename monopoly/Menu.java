@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.Scanner;
 import java.io.File;
 import java.io.FileNotFoundException;
+import monopoly.casillas.*;
 import monopoly.edificios.Edificio;
+import monopoly.excepciones.MonopolyException;
 
 import partida.*;
 
@@ -327,7 +329,7 @@ public class Menu {
         if(c == null){
             System.out.println("No existe la casilla " + nombre);
         }else {
-            String info = c.infoCasilla();
+            String info = c.toString();
             if (info.equalsIgnoreCase("")) {
                 System.out.println("La casilla " + nombre + " no se puede describir");
             } else {
@@ -450,31 +452,34 @@ public class Menu {
             System.out.println("No existe la casilla "+nombre);
             return;
         }
-        if (!objetivo.getTipo().equalsIgnoreCase("solar") &&
-                !objetivo.getTipo().equalsIgnoreCase("servicio") &&
-                !objetivo.getTipo().equalsIgnoreCase("transporte")) {
-
+        if (!(objetivo instanceof Propiedad)) {      //solo se compran solares, servicios y transportes
             System.out.println("La casilla " + nombre + " no se puede comprar.");
             return;
         }
+        Propiedad propiedad = (Propiedad) objetivo;
         //comprobar que el jugador está en esta casilla
         if (!actual.getAvatar().getLugar().getNombre().equalsIgnoreCase(nombre)){
             System.out.println("No puedes comprar "+nombre+ " porque no estás en ella.");
             return;
         }
         //comprobar que la casilla pertenece a la banca
-        if (objetivo.getDuenho()!=banca){
+        if (propiedad.getDuenho()!=banca){
             System.out.println("La casilla "+ nombre+ " no pertenece a la banca");
             return;
         }
         //comprobar si es comprable
-        if (actual.getFortuna()<objetivo.getValor()){
+        if (actual.getFortuna()<propiedad.valor()){
             System.out.println("No tienes dinero suficiente para comprar "+ nombre);
             return;
         }
-        //ejecutar la compra con el método que tenemos en casilla
-        objetivo.comprarCasilla(actual,banca);
-        System.out.println("El jugador "+actual.getNombre() + " compra la casilla "+ nombre + " por " + (long) objetivo.getValor() + " €. Su fortuna actual es de "+ (long)actual.getFortuna()+ " €.");
+        //ejecutar la compra con el método de Propiedad
+        try {
+            propiedad.comprar(actual);
+        } catch (MonopolyException e) {
+            System.out.println(e.getMessage());
+            return;
+        }
+        System.out.println("El jugador "+actual.getNombre() + " compra la casilla "+ nombre + " por " + (long) propiedad.valor() + " €. Su fortuna actual es de "+ (long)actual.getFortuna()+ " €.");
     }
 
     private void hipotecar(String nombre) {
@@ -490,41 +495,33 @@ public class Menu {
             return;
         }
 
-        if (!objetivo.esHipotecable()) {
+        if (!(objetivo instanceof Propiedad)) {
             System.out.println("La casilla " + nombre + " no se puede hipotecar.");
             return;
         }
+        Propiedad propiedad = (Propiedad) objetivo;
 
-        if (objetivo.getDuenho() != actual) {
+        if (!propiedad.perteneceAJugador(actual)) {
             System.out.println(actual.getNombre() + " no puede hipotecar " +
                     nombre + ". No es una propiedad que le pertenece.");
             return;
         }
 
-        if (objetivo.isHipotecada()) {
-            System.out.println(actual.getNombre() + " no puede hipotecar " +
-                    nombre + ". Ya está hipotecada.");
+        float cantidad = propiedad.getHipoteca();
+
+        try {
+            propiedad.hipotecar();       //Solar comprueba además que no tenga edificios
+        } catch (MonopolyException e) {
+            System.out.println(e.getMessage());
             return;
         }
-
-        if (objetivo.getTipo().equalsIgnoreCase("solar")
-                && objetivo.tieneEdificios()) {
-
-            System.out.println(actual.getNombre() + " no puede hipotecar " +
-                    nombre + ". Debe vender primero todos los edificios.");
-            return;
-        }
-
-        float cantidad = objetivo.getHipoteca();
-
-        objetivo.hipotecar(actual,banca);
 
         System.out.print(actual.getNombre() + " recibe " +
                 (long) cantidad + "€ por la hipoteca de " + nombre + ".");
 
-        if (objetivo.getGrupo() != null) {
+        if (propiedad instanceof Solar) {
             System.out.println(" No puede recibir alquileres ni edificar en el grupo " +
-                    objetivo.getGrupo().getNombreGrupo().toLowerCase() + ".");
+                    ((Solar) propiedad).getGrupo().getNombreGrupo().toLowerCase() + ".");
         } else {
             System.out.println(" No puede recibir alquileres.");
         }
@@ -544,39 +541,33 @@ public class Menu {
             return;
         }
 
-        if (!objetivo.esHipotecable()) {
+        if (!(objetivo instanceof Propiedad)) {
             System.out.println("La casilla " + nombre + " no se puede deshipotecar.");
             return;
         }
+        Propiedad propiedad = (Propiedad) objetivo;
 
-        if (objetivo.getDuenho() != actual) {
+        if (!propiedad.perteneceAJugador(actual)) {
             System.out.println(actual.getNombre() + " no puede deshipotecar " +
                     nombre + ". No es una propiedad que le pertenece.");
             return;
         }
 
-        if (!objetivo.isHipotecada()) {
-            System.out.println(actual.getNombre() + " no puede deshipotecar " +
-                    nombre + ". No está hipotecada.");
+        float cantidad = propiedad.getHipoteca();
+
+        try {
+            propiedad.deshipotecar();    //comprueba que esté hipotecada y que haya dinero
+        } catch (MonopolyException e) {
+            System.out.println(e.getMessage());
             return;
         }
-
-        if (actual.getFortuna() < objetivo.getHipoteca()) {
-            System.out.println(actual.getNombre() +
-                    " no tiene dinero suficiente para deshipotecar " + nombre + ".");
-            return;
-        }
-
-        float cantidad = objetivo.getHipoteca();
-
-        objetivo.deshipotecar(actual,banca);
 
         System.out.print(actual.getNombre() + " paga " +
                 (long) cantidad + "€ por deshipotecar " + nombre + ".");
 
-        if (objetivo.getGrupo() != null) {
+        if (propiedad instanceof Solar) {
             System.out.println(" Ahora puede recibir alquileres y edificar en el grupo " +
-                    objetivo.getGrupo().getNombreGrupo().toLowerCase() + ".");
+                    ((Solar) propiedad).getGrupo().getNombreGrupo().toLowerCase() + ".");
         } else {
             System.out.println(" Ahora puede recibir alquileres.");
         }
@@ -625,7 +616,20 @@ public class Menu {
         }
         Jugador actual = jugadores.get(turno);
         Casilla casillaActual = actual.getAvatar().getLugar();
-        casillaActual.edificar(tipo, actual, banca);
+        if (!(casillaActual instanceof Solar)) {
+            System.out.println("No se puede edificar en esta casilla.");
+            return;
+        }
+        Solar solar = (Solar) casillaActual;
+        if (!solar.perteneceAJugador(actual)) {
+            System.out.println("La casilla " + solar.getNombre() + " no pertenece a " + actual.getNombre());
+            return;
+        }
+        try {
+            solar.edificar(tipo);
+        } catch (MonopolyException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'.
@@ -660,8 +664,8 @@ public class Menu {
     private void listarVenta() {
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
             for (Casilla c : lado) {
-                if (c.getDuenho() == banca && !(c.casEnVenta().isEmpty())) {
-                    System.out.println(c.casEnVenta());
+                if (c instanceof Propiedad && ((Propiedad) c).getDuenho() == banca) {
+                    System.out.println(((Propiedad) c).casEnVenta());
                 }
             }
         }
@@ -873,10 +877,7 @@ public class Menu {
                 acreedor.sumarFortuna(cantidad);
             }
             else {
-                Casilla parking = tablero.encontrar_casilla("Parking");
-                if (parking != null) {
-                    parking.sumarValor(cantidad);
-                }
+                sumarAlBote(cantidad);
             }
             if (concepto.equalsIgnoreCase("tasa")) {
                 deudor.registrarPagoTasasImpuesto(cantidad);
@@ -910,44 +911,50 @@ public class Menu {
 
     private void evaluarDestino(Jugador jugador, Casilla destino, int tirada){
         destino.incrementarVisitas();
-        String t = destino.getTipo();
         String concepto = "alquiler";
-        if (t.equalsIgnoreCase("suerte") || t.equalsIgnoreCase("comunidad")) {
-            elegirCarta(jugador, t);
+        if (destino instanceof Suerte) {
+            elegirCarta(jugador, "suerte");
             return;
         }
+        if (destino instanceof CajaComunidad) {
+            elegirCarta(jugador, "comunidad");
+            return;
+        }
+        //polimorfismo: cada tipo de casilla hace lo suyo en evaluarCasilla
         solvente = destino.evaluarCasilla(jugador, banca, tirada);
         if (!solvente) {
             float cantidad = 0;
             Jugador acreedor = banca;
-            if (t.equalsIgnoreCase("solar")) {
-                cantidad = destino.calcularAlquiler();
-                acreedor = destino.getDuenho();
-            } else if (t.equalsIgnoreCase("servicio")) {
-                cantidad = 4 * tirada * Valor.FACTOR_SERVICIOS;
-                acreedor = destino.getDuenho();
-            } else if (t.equalsIgnoreCase("transporte")) {
-                cantidad = 250000;
-                acreedor = destino.getDuenho();
-            } else if (t.equalsIgnoreCase("impuesto")) {
-                cantidad = destino.getImpuesto();
+            if (destino instanceof Propiedad) {
+                Propiedad propiedad = (Propiedad) destino;
+                cantidad = propiedad.calcularAlquiler(tirada);
+                acreedor = propiedad.getDuenho();
+            } else if (destino instanceof Impuesto) {
+                cantidad = ((Impuesto) destino).getImpuesto();
                 concepto = "tasa";
             }
             registrarDeuda(cantidad, acreedor,concepto,destino);
-        } else if (t.equalsIgnoreCase("impuesto")) {
-            Casilla parking = tablero.encontrar_casilla("Parking");
-            if (parking != null) parking.sumarValor(destino.getImpuesto());
+        } else if (destino instanceof Impuesto) {
+            sumarAlBote(((Impuesto) destino).getImpuesto());
+        }
+    }
+
+    //Suma una cantidad al bote del Parking.
+    private void sumarAlBote(float cantidad) {
+        Casilla parking = tablero.encontrar_casilla("Parking");
+        if (parking instanceof Parking) {
+            ((Parking) parking).sumarValor(cantidad);
         }
     }
 
     private void transporteMasCercano(Jugador jugador){
 
         int pos = jugador.getAvatar().getLugar().getPosicion();
-        Casilla destino = null;
+        Transporte destino = null;
         //bucle para encontrar la casilla de transporte más cercana
         for (int i=0;i<40 && destino == null; i++){
             Casilla c = tablero.obtenerCasilla((pos + i -1)%40 +1);
-            if (c.getTipo().equalsIgnoreCase("transporte")){destino = c;}
+            if (c instanceof Transporte){destino = (Transporte) c;}
         }
         //movimiento manual, sin evaluarDestino porque el alquiler es el doble
         Avatar av = jugador.getAvatar();
@@ -971,7 +978,7 @@ public class Menu {
         if (duenho==banca){
             System.out.println("La casilla "+ destino.getNombre()+ " no tiene dueño, puedes comprarla con: comprar "+destino.getNombre());
         }
-        else if (duenho != jugador && !destino.isHipotecada()) {
+        else if (duenho != jugador && !destino.estaHipotecada()) {
             if (pagar(jugador, alquiler, duenho, "alquiler")) {
                 destino.sumarRentabilidad(alquiler);
             }else {
@@ -1072,13 +1079,9 @@ public class Menu {
             pagar(j, cantidad, acreedor, concepto);
 
             // Si era alquiler pendiente, registramos la rentabilidad
-            if (concepto.equalsIgnoreCase("alquiler") && casilla != null) {
-
-                casilla.sumarRentabilidad(cantidad);
-
-                if (casilla.getGrupo() != null) {
-                    casilla.getGrupo().sumarRentabilidad(cantidad);
-                }
+            if (concepto.equalsIgnoreCase("alquiler") && casilla instanceof Propiedad) {
+                //en un Solar, sumarRentabilidad también suma al grupo
+                ((Propiedad) casilla).sumarRentabilidad(cantidad);
             }
         }
     }
@@ -1112,7 +1115,22 @@ public class Menu {
             System.out.println("No existe la casilla " + nombreCasilla);
             return;
         }
-        casilla.venderEdificio(tipoSingular(tipo), cantidad, actual, banca);
+        if (!(casilla instanceof Solar)) {
+            System.out.println("En " + nombreCasilla + " no hay edificios que vender.");
+            return;
+        }
+        Solar solar = (Solar) casilla;
+        if (!solar.perteneceAJugador(actual)) {
+            System.out.println("No se pueden vender " + tipo + " en " + solar.getNombre() +
+                    ". Esta propiedad no pertenece a " + actual.getNombre() + ".");
+            return;
+        }
+        try {
+            solar.venderEdificio(tipoSingular(tipo), cantidad);
+        } catch (MonopolyException e) {
+            System.out.println(e.getMessage());
+            return;
+        }
         reintentarDeuda(actual);
     }
 
@@ -1122,7 +1140,8 @@ public class Menu {
 
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
             for (Casilla c : lado) {
-                for (Edificio e : c.getEdificios()) {
+                if (!(c instanceof Solar)) continue;     //solo los solares tienen edificios
+                for (Edificio e : ((Solar) c).getEdificios()) {
                     System.out.println(e.infoEdificio());
                     hayEdificios = true;
                 }
@@ -1141,10 +1160,12 @@ public class Menu {
         boolean hayHipoteca = false;
 
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
-            for (Casilla c : lado) {
-                if (c.getGrupo() != null && c.getGrupo().getNombreGrupo().equalsIgnoreCase(color)) {
+            for (Casilla casilla : lado) {
+                if (!(casilla instanceof Solar)) continue;
+                Solar c = (Solar) casilla;
+                if (c.getGrupo().getNombreGrupo().equalsIgnoreCase(color)) {
                     existeGrupo = true;
-                    if (c.isHipotecada()) hayHipoteca = true;
+                    if (c.estaHipotecada()) hayHipoteca = true;
                     System.out.println(c.infoEdificiosCasilla());
 
                     // ¿Qué se podría construir todavía en esta casilla?

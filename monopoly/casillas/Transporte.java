@@ -34,6 +34,7 @@ public final class Transporte extends Propiedad {
                 "}";
     }
 
+    @Override
     public String casEnVenta() {
         return "{\n" +
                 "tipo: transporte,\n" +

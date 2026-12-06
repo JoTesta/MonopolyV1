@@ -1,12 +1,12 @@
 package monopoly.edificios;
 
-import monopoly.Casilla;
+import monopoly.casillas.Solar;
 import partida.Jugador;
 
 public class Hotel extends Edificio {
     private static int numHotel = 0;   // contador compartido por todas los hoteles
 
-    public Hotel(Casilla casilla, Jugador propietario, float coste) {
+    public Hotel(Solar casilla, Jugador propietario, float coste) {
         super("hotel-" + (++numHotel), casilla, propietario, coste);
     }
 

@@ -1,6 +1,6 @@
 package monopoly.edificios;
 
-import monopoly.Casilla;
+import monopoly.casillas.Solar;
 import partida.Jugador;
 
 public abstract class Edificio {
@@ -11,7 +11,7 @@ public abstract class Edificio {
     private String id;
     private Jugador propietario;
     private float coste;
-    private Casilla casilla;
+    private Solar casilla;
 
 
 
@@ -20,7 +20,7 @@ public abstract class Edificio {
 
 // no hace falta constructor vacio
 
-    protected Edificio(String id, Casilla casilla, Jugador propietario, float coste){
+    protected Edificio(String id, Solar casilla, Jugador propietario, float coste){
 
         this.id = id;
         this.casilla = casilla;
@@ -53,7 +53,7 @@ public abstract class Edificio {
     }
 
 
-    public Casilla getCasilla(){
+    public Solar getCasilla(){
         return this.casilla;
     }
 

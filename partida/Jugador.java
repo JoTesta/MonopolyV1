@@ -3,6 +3,8 @@ package partida;
 import java.util.ArrayList;
 
 import monopoly.*;
+import monopoly.casillas.Propiedad;
+import monopoly.casillas.Solar;
 import monopoly.edificios.Edificio;
 
 
@@ -16,7 +18,7 @@ public class Jugador {
     private boolean enCarcel; //Será true si el jugador está en la carcel
     private int tiradasCarcel; //Cuando está en la carcel, contará las tiradas sin éxito que ha hecho allí para intentar salir (se usa para limitar el numero de intentos).
     private int vueltas; //Cuenta las vueltas dadas al tablero.
-    private ArrayList<Casilla> propiedades; //Propiedades que posee el jugador.
+    private ArrayList<Propiedad> propiedades; //Propiedades que posee el jugador.
     private float dineroInvertido;
     private float pagoTasasEImpuestos;
     private float pagoDeAlquileres;
@@ -63,16 +65,16 @@ public class Jugador {
 
     //Otros métodos:
     //Método para añadir una propiedad al jugador. Como parámetro, la casilla a añadir.
-    public void anhadirPropiedad(Casilla casilla) {
-        if (casilla!=null && !this.propiedades.contains(casilla)){
-            this.propiedades.add(casilla);
+    public void anhadirPropiedad(Propiedad propiedad) {
+        if (propiedad!=null && !this.propiedades.contains(propiedad)){
+            this.propiedades.add(propiedad);
         }
     }
 
     //Método para eliminar una propiedad del arraylist de propiedades de jugador.
-    public void eliminarPropiedad(Casilla casilla) {
-        if (casilla != null && this.propiedades.contains(casilla)){
-            this.propiedades.remove(casilla);
+    public void eliminarPropiedad(Propiedad propiedad) {
+        if (propiedad != null && this.propiedades.contains(propiedad)){
+            this.propiedades.remove(propiedad);
         }
     }
 
@@ -152,7 +154,7 @@ public class Jugador {
         return this.vueltas;
     }
 
-    public ArrayList<Casilla> getPropiedades() {
+    public ArrayList<Propiedad> getPropiedades() {
         return this.propiedades;
     }
 
@@ -170,10 +172,12 @@ public class Jugador {
 
     private String nombresEdificios() {
         String ids = "";
-        for (Casilla c : propiedades) {
-            for (Edificio e : c.getEdificios()) {
-                if (!ids.isEmpty()) ids += ", ";
-                ids += e.getId();
+        for (Propiedad p : propiedades) {
+            if (p instanceof Solar) {                      //solo los solares tienen edificios
+                for (Edificio e : ((Solar) p).getEdificios()) {
+                    if (!ids.isEmpty()) ids += ", ";
+                    ids += e.getId();
+                }
             }
         }
         return ids.isEmpty() ? "-" : "[" + ids + "]";
@@ -189,17 +193,19 @@ public class Jugador {
     }
 
     public void declararBancarrota(Jugador acreedor, Jugador banca) {
-        for (Casilla c : new ArrayList<>(propiedades)) {
+        for (Propiedad p : new ArrayList<>(propiedades)) {
             if (acreedor == banca) {
-                c.getEdificios().clear();          // la banca no tiene edificios
-                c.setHipotecada(false);            // opcional: vuelve a la venta limpia
-            } else {
-                for (Edificio e : c.getEdificios()) {
-                    e.setPropietario(acreedor);    // los edificios pasan al acreedor
+                if (p instanceof Solar) {
+                    ((Solar) p).getEdificios().clear();   // la banca no tiene edificios
+                }
+                p.setHipotecada(false);                   // vuelve a la venta limpia
+            } else if (p instanceof Solar) {
+                for (Edificio e : ((Solar) p).getEdificios()) {
+                    e.setPropietario(acreedor);           // los edificios pasan al acreedor
                 }
             }
-            c.setDuenho(acreedor);
-            if (acreedor != banca) acreedor.anhadirPropiedad(c);
+            p.setDuenho(acreedor);
+            if (acreedor != banca) acreedor.anhadirPropiedad(p);
         }
         propiedades.clear();
         this.fortuna = 0;
@@ -277,9 +283,9 @@ public class Jugador {
         StringBuilder sb = new StringBuilder("[");
         boolean primera = true; //contador para saber si tenemos alguna hipotecada
 
-        for (Casilla c : propiedades) { //recorremos propiedades
+        for (Propiedad c : propiedades) { //recorremos propiedades
 
-            if (c.isHipotecada()) { //si esta hipotecada
+            if (c.estaHipotecada()) { //si esta hipotecada
 
                 if (!primera) { //y no es la primera
                     sb.append(", "); //la añade con una coma
@@ -299,4 +305,4 @@ public class Jugador {
     }
 
 
-}
+}

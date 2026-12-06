@@ -28,6 +28,8 @@ public abstract class Propiedad extends Casilla{
     public float getPrecio() { return precio; }
     public void sumarPrecio(float suma) { this.precio += suma; }
     public float getHipoteca() { return hipoteca; }
+    public void setHipoteca(float hipoteca) { this.hipoteca = hipoteca; }
+    public void setHipotecada(boolean hipotecada) { this.hipotecada = hipotecada; }
     public float getRentabilidad() { return rentabilidad; }
     public void sumarRentabilidad(float cantidad) { this.rentabilidad += cantidad; }
 
@@ -44,6 +46,7 @@ public abstract class Propiedad extends Casilla{
     public abstract boolean alquiler();                  // ¿hay que cobrar alquiler?
     public abstract float valor();                       // precio de compra
     public abstract float calcularAlquiler(int tirada);  // cuánto se cobra
+    public abstract String casEnVenta();                 // texto para 'listar enventa'
 
     public void comprar(Jugador jugador) throws MonopolyException {
         if (duenho != banca) {

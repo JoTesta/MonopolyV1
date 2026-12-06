@@ -2,6 +2,7 @@ package monopoly;
 
 import partida.*;
 import java.util.ArrayList;
+import monopoly.casillas.*;
 import monopoly.edificios.Edificio;
 import java.util.HashMap;
 
@@ -35,16 +36,16 @@ public class Tablero {
     private void insertarLadoNorte() {
         ArrayList<Casilla> lado = new ArrayList<>();
 
-        lado.add(new Casilla("Parking", "Especial", 21, banca));
-        lado.add(new Casilla("Solar12", "Solar", 22, 2200000, banca));
-        lado.add(new Casilla("Suerte", "Suerte", 23, banca));
-        lado.add(new Casilla("Solar13", "Solar", 24, 2200000, banca));
-        lado.add(new Casilla("Solar14", "Solar", 25, 2400000, banca));
-        lado.add(new Casilla("Trans3", "Transporte", 26, 500000, banca));
-        lado.add(new Casilla("Solar15", "Solar", 27, 2600000, banca));
-        lado.add(new Casilla("Solar16", "Solar", 28, 2600000, banca));
-        lado.add(new Casilla("Serv2", "Servicio", 29, 500000, banca));
-        lado.add(new Casilla("Solar17", "Solar", 30, 2800000, banca));
+        lado.add(new Parking("Parking", 21));
+        lado.add(new Solar("Solar12", 22, 2200000, banca));
+        lado.add(new Suerte("Suerte", 23));
+        lado.add(new Solar("Solar13", 24, 2200000, banca));
+        lado.add(new Solar("Solar14", 25, 2400000, banca));
+        lado.add(new Transporte("Trans3", 26, 500000, banca));
+        lado.add(new Solar("Solar15", 27, 2600000, banca));
+        lado.add(new Solar("Solar16", 28, 2600000, banca));
+        lado.add(new Servicio("Serv2", 29, 500000, banca));
+        lado.add(new Solar("Solar17", 30, 2800000, banca));
 
         posiciones.add(lado);
     }
@@ -53,16 +54,16 @@ public class Tablero {
     private void insertarLadoSur() {
         ArrayList<Casilla> lado = new ArrayList<>();
 
-        lado.add(new Casilla("Salida", "Especial", 1, banca));
-        lado.add(new Casilla("Solar1", "Solar", 2, 600000, banca));
-        lado.add(new Casilla("Caja", "Comunidad", 3, banca));
-        lado.add(new Casilla("Solar2", "Solar", 4, 600000, banca));
-        lado.add(new Casilla("Imp1", 5, 2000000, banca));
-        lado.add(new Casilla("Trans1", "Transporte", 6, 500000, banca));
-        lado.add(new Casilla("Solar3", "Solar", 7, 1000000, banca));
-        lado.add(new Casilla("Suerte", "Suerte", 8, banca));
-        lado.add(new Casilla("Solar4", "Solar", 9, 1000000, banca));
-        lado.add(new Casilla("Solar5", "Solar", 10, 1200000, banca));
+        lado.add(new Especial("Salida", 1));
+        lado.add(new Solar("Solar1", 2, 600000, banca));
+        lado.add(new CajaComunidad("Caja", 3));
+        lado.add(new Solar("Solar2", 4, 600000, banca));
+        lado.add(new Impuesto("Imp1", 5, 2000000));
+        lado.add(new Transporte("Trans1", 6, 500000, banca));
+        lado.add(new Solar("Solar3", 7, 1000000, banca));
+        lado.add(new Suerte("Suerte", 8));
+        lado.add(new Solar("Solar4", 9, 1000000, banca));
+        lado.add(new Solar("Solar5", 10, 1200000, banca));
 
         posiciones.add(lado);
     }
@@ -71,16 +72,16 @@ public class Tablero {
     private void insertarLadoOeste() {
         ArrayList<Casilla> lado = new ArrayList<>();
 
-        lado.add(new Casilla("Carcel", "Especial", 11, banca));
-        lado.add(new Casilla("Solar6", "Solar", 12, 1400000, banca));
-        lado.add(new Casilla("Serv1", "Servicio", 13, 500000, banca));
-        lado.add(new Casilla("Solar7", "Solar", 14, 1400000, banca));
-        lado.add(new Casilla("Solar8", "Solar", 15, 1600000, banca));
-        lado.add(new Casilla("Trans2", "Transporte", 16, 500000, banca));
-        lado.add(new Casilla("Solar9", "Solar", 17, 1800000, banca));
-        lado.add(new Casilla("Caja", "Comunidad", 18, banca));
-        lado.add(new Casilla("Solar10", "Solar", 19, 1800000, banca));
-        lado.add(new Casilla("Solar11", "Solar", 20, 2200000, banca));
+        lado.add(new Especial("Carcel", 11));
+        lado.add(new Solar("Solar6", 12, 1400000, banca));
+        lado.add(new Servicio("Serv1", 13, 500000, banca));
+        lado.add(new Solar("Solar7", 14, 1400000, banca));
+        lado.add(new Solar("Solar8", 15, 1600000, banca));
+        lado.add(new Transporte("Trans2", 16, 500000, banca));
+        lado.add(new Solar("Solar9", 17, 1800000, banca));
+        lado.add(new CajaComunidad("Caja", 18));
+        lado.add(new Solar("Solar10", 19, 1800000, banca));
+        lado.add(new Solar("Solar11", 20, 2200000, banca));
 
         posiciones.add(lado);
     }
@@ -89,16 +90,16 @@ public class Tablero {
     private void insertarLadoEste() {
         ArrayList<Casilla> lado = new ArrayList<>();
 
-        lado.add(new Casilla("IrCarcel", "Especial", 31, banca));
-        lado.add(new Casilla("Solar18", "Solar", 32, 3000000, banca));
-        lado.add(new Casilla("Solar19", "Solar", 33, 3000000, banca));
-        lado.add(new Casilla("Caja", "Comunidad", 34, banca));
-        lado.add(new Casilla("Solar20", "Solar", 35, 3200000, banca));
-        lado.add(new Casilla("Trans4", "Transporte", 36, 500000, banca));
-        lado.add(new Casilla("Suerte", "Suerte", 37, banca));
-        lado.add(new Casilla("Solar21", "Solar", 38, 3500000, banca));
-        lado.add(new Casilla("Imp2", 39, 2000000, banca));
-        lado.add(new Casilla("Solar22", "Solar", 40, 4000000, banca));
+        lado.add(new Especial("IrCarcel", 31));
+        lado.add(new Solar("Solar18", 32, 3000000, banca));
+        lado.add(new Solar("Solar19", 33, 3000000, banca));
+        lado.add(new CajaComunidad("Caja", 34));
+        lado.add(new Solar("Solar20", 35, 3200000, banca));
+        lado.add(new Transporte("Trans4", 36, 500000, banca));
+        lado.add(new Suerte("Suerte", 37));
+        lado.add(new Solar("Solar21", 38, 3500000, banca));
+        lado.add(new Impuesto("Imp2", 39, 2000000));
+        lado.add(new Solar("Solar22", 40, 4000000, banca));
 
         posiciones.add(lado);
     }
@@ -166,8 +167,9 @@ public class Tablero {
         String nombre = c.getNombre();
         String resto = texto.substring(nombre.length());       //la parte de los avatares
 
-        if (c.getGrupo() != null) {
-            nombre = c.getGrupo().getColorGrupo() + nombre + Valor.RESET;
+        if (c instanceof Solar) {
+            Solar solar = (Solar) c;
+            nombre = solar.getGrupo().getColorGrupo() + nombre + Valor.RESET;
         }
         return "|" + nombre + resto + espacios;
     }
@@ -196,24 +198,29 @@ public class Tablero {
         return posiciones.get(lado).get(indice);
     }
 
+    //Devuelve el solar de esa posición (solo se usa con posiciones que son solares).
+    private Solar obtenerSolar(int posicion) {
+        return (Solar) obtenerCasilla(posicion);
+    }
+
     //crea los grupos de solares y los guarda en el HashMap (clave = nombre del color).
     private void generarGrupos() {
-        grupos.put("Blanco",   new Grupo(obtenerCasilla(2),  obtenerCasilla(4),                     Valor.WHITE));  // Solar1-2
-        grupos.put("Cian",     new Grupo(obtenerCasilla(7),  obtenerCasilla(9),  obtenerCasilla(10), Valor.CYAN));   // Solar3-5
-        grupos.put("Rosa",     new Grupo(obtenerCasilla(12), obtenerCasilla(14), obtenerCasilla(15), Valor.PURPLE)); // Solar6-8
-        grupos.put("Amarillo", new Grupo(obtenerCasilla(17), obtenerCasilla(19), obtenerCasilla(20), Valor.YELLOW)); // Solar9-11
-        grupos.put("Rojo",     new Grupo(obtenerCasilla(22), obtenerCasilla(24), obtenerCasilla(25), Valor.RED));    // Solar12-14
-        grupos.put("Azul",     new Grupo(obtenerCasilla(27), obtenerCasilla(28), obtenerCasilla(30), Valor.BLUE));   // Solar15-17
-        grupos.put("Verde",    new Grupo(obtenerCasilla(32), obtenerCasilla(33), obtenerCasilla(35), Valor.GREEN));  // Solar18-20
-        grupos.put("Negro",    new Grupo(obtenerCasilla(38), obtenerCasilla(40),                     Valor.BLACK));  // Solar21-22
+        grupos.put("Blanco",   new Grupo(obtenerSolar(2),  obtenerSolar(4),                     Valor.WHITE));  // Solar1-2
+        grupos.put("Cian",     new Grupo(obtenerSolar(7),  obtenerSolar(9),  obtenerSolar(10), Valor.CYAN));   // Solar3-5
+        grupos.put("Rosa",     new Grupo(obtenerSolar(12), obtenerSolar(14), obtenerSolar(15), Valor.PURPLE)); // Solar6-8
+        grupos.put("Amarillo", new Grupo(obtenerSolar(17), obtenerSolar(19), obtenerSolar(20), Valor.YELLOW)); // Solar9-11
+        grupos.put("Rojo",     new Grupo(obtenerSolar(22), obtenerSolar(24), obtenerSolar(25), Valor.RED));    // Solar12-14
+        grupos.put("Azul",     new Grupo(obtenerSolar(27), obtenerSolar(28), obtenerSolar(30), Valor.BLUE));   // Solar15-17
+        grupos.put("Verde",    new Grupo(obtenerSolar(32), obtenerSolar(33), obtenerSolar(35), Valor.GREEN));  // Solar18-20
+        grupos.put("Negro",    new Grupo(obtenerSolar(38), obtenerSolar(40),                     Valor.BLACK));  // Solar21-22
     }
 
     //Método auxiliar para asignar todos los valores económicos de un solar.
     private void configurarSolar(int posicion, float alquiler, float hipoteca, float valorCasa, float valorHotel, float valorPiscina, float valorPista, float alquilerCasa, float alquilerHotel, float alquilerPiscina, float alquilerPista) {
 
-        Casilla solar = obtenerCasilla(posicion); //Buscamos en el tablero la casilla que está en esa posición y la guardamos en solar
+        Solar solar = obtenerSolar(posicion); //Buscamos en el tablero el solar que está en esa posición
 
-        solar.setImpuesto(alquiler); //A la casilla guardada en solar, le asignamos como impuesto el valor que hay dentro de la variable alquiler.
+        solar.setAlquilerBase(alquiler); //Le asignamos el alquiler base.
         solar.setHipoteca(hipoteca); //A la casilla guardada en solar, le asignamos como hipoteca el valor que hay dentro de la variable alquiler.
 
         solar.setValoresEdificacion(valorCasa, valorHotel, valorPiscina, valorPista, alquilerCasa, alquilerHotel, alquilerPiscina, alquilerPista); //Llamamos al metodo de casilla para darle los valores
@@ -269,15 +276,16 @@ public class Tablero {
         return this.banca;
     }
 
-    public Casilla casillaMasRentable() {
+    public Propiedad casillaMasRentable() {
 
-        Casilla mejor = null; //inicializamos la variable de cual es mejor a null
+        Propiedad mejor = null; //inicializamos la variable de cual es mejor a null
 
         for (ArrayList<Casilla> lado : posiciones) { //recorremos las casillas
             for (Casilla c : lado) {
-                if (!c.esHipotecable()) continue;
-                if (c.getRentabilidad()>0 && (mejor == null ||c.getRentabilidad() > mejor.getRentabilidad())) {
-                    mejor = c;
+                if (!(c instanceof Propiedad)) continue;   //solo las propiedades generan dinero
+                Propiedad p = (Propiedad) c;
+                if (p.getRentabilidad()>0 && (mejor == null ||p.getRentabilidad() > mejor.getRentabilidad())) {
+                    mejor = p;
                 }
             }
         }
@@ -292,7 +300,7 @@ public class Tablero {
         for (ArrayList<Casilla> lado : posiciones) {
             for (Casilla c : lado) {
 
-                if (c.getVecesVisitada()>0 &&(mejor == null || c.getVecesVisitada() > mejor.getVecesVisitada())) {
+                if (c.frecuenciaVisita()>0 &&(mejor == null || c.frecuenciaVisita() > mejor.frecuenciaVisita())) {
 
                     mejor = c;
                 }
@@ -341,12 +349,14 @@ public class Tablero {
 
             float fortunaTotal = j.getFortuna();
 
-            for (Casilla c : j.getPropiedades()) {
+            for (Propiedad p : j.getPropiedades()) {
 
-                fortunaTotal += c.getValor();
+                fortunaTotal += p.valor();
 
-                for (Edificio e : c.getEdificios()) {
-                    fortunaTotal += e.getCoste();
+                if (p instanceof Solar) {
+                    for (Edificio e : ((Solar) p).getEdificios()) {
+                        fortunaTotal += e.getCoste();
+                    }
                 }
             }
 

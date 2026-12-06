@@ -34,6 +34,7 @@ public final class Servicio extends Propiedad {
                 "}";
     }
 
+    @Override
     public String casEnVenta() {
         return "{\n" +
                 "tipo: servicio,\n" +
