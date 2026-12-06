@@ -11,6 +11,7 @@ public class Valor {
     public static final float SALIR_CARCEL = 500000f; // Cantidad a pagar para salir de la carcel
     public static final float PAGAR_IMPUESTOS = 2000000f;
     public static final float FACTOR_SERVICIOS = 50000f;
+    public static final float ALQUILER_TRANSPORTE = 250000;
 
 
     //Colores del texto:
