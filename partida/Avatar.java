@@ -57,7 +57,7 @@ public class Avatar {
         }
 
         if (nuevaCasilla == null) {
-            System.out.println("Error: no existe la casilla " + nuevaPosicion);
+            Menu.consola.imprimir("Error: no existe la casilla " + nuevaPosicion);
             return;
         }
 
@@ -66,7 +66,7 @@ public class Avatar {
             this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
             this.jugador.registrarPasoSalida(Valor.SUMA_VUELTA);
             this.jugador.sumarVueltas();
-            System.out.println("El jugador " + this.jugador.getNombre() + " pasa por la Salida y recibe 2.000.000€.");
+            Menu.consola.imprimir("El jugador " + this.jugador.getNombre() + " pasa por la Salida y recibe 2.000.000€.");
         }
 
         //4. Mover el avatar de la casilla actual a la nueva
@@ -75,7 +75,7 @@ public class Avatar {
         this.lugar = nuevaCasilla;
         this.lugar.anhadirAvatar(this);
 
-        System.out.println("El avatar " + this.id + " avanza " + valorTirada + " posiciones, desde "
+        Menu.consola.imprimir("El avatar " + this.id + " avanza " + valorTirada + " posiciones, desde "
                 + origen.getNombre() + " hasta " + this.lugar.getNombre() + ".");
 
         //5. Si cae en IrCarcel, va a la cárcel
