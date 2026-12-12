@@ -6,12 +6,10 @@ import java.util.Scanner;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-import monopoly.carta.*;
+import monopoly.carta.Carta;   //Suerte y CajaComunidad también son casillas: las cartas se ponen con el paquete delante
 import monopoly.casillas.*;
 import monopoly.edificios.Edificio;
-import monopoly.excepciones.MonopolyException;
-import monopoly.excepciones.TratoInvalidoException;
-import monopoly.excepciones.TratoNoExisteException;
+import monopoly.excepciones.*;
 
 import partida.*;
 
@@ -112,21 +110,21 @@ public class Menu {
 
     private void crearMazos(){
         //primero creamos las de Suerte
-        mazoSuerte.add(new CartaSuerte(1, "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€."));
-        mazoSuerte.add(new CartaSuerte(2, "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€."));
-        mazoSuerte.add(new CartaSuerte(3, "¡Has ganado el bote de la lotería! Recibe 1.000.000€."));
-        mazoSuerte.add(new CartaSuerte(4, "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€."));
-        mazoSuerte.add(new CartaSuerte(5, "¡Hora punta de tráfico! Retrocede tres casillas."));
-        mazoSuerte.add(new CartaSuerte(6, "Te multan por usar el móvil mientras conduces. Paga 150.000€."));
-        mazoSuerte.add(new CartaSuerte(7, "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño, paga al dueño el doble de la operación indicada."));
+        mazoSuerte.add(new monopoly.carta.Suerte(1, "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por la casilla de Salida, cobra 2.000.000€.", this));
+        mazoSuerte.add(new monopoly.carta.Suerte(2, "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", this));
+        mazoSuerte.add(new monopoly.carta.Suerte(3, "¡Has ganado el bote de la lotería! Recibe 1.000.000€.", this));
+        mazoSuerte.add(new monopoly.carta.Suerte(4, "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250.000€.", this));
+        mazoSuerte.add(new monopoly.carta.Suerte(5, "¡Hora punta de tráfico! Retrocede tres casillas.", this));
+        mazoSuerte.add(new monopoly.carta.Suerte(6, "Te multan por usar el móvil mientras conduces. Paga 150.000€.", this));
+        mazoSuerte.add(new monopoly.carta.Suerte(7, "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño, paga al dueño el doble de la operación indicada.", this));
 
         //después creamos las de Comunidad
-        mazoComunidad.add(new CartaComunidad(1, "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas."));
-        mazoComunidad.add(new CartaComunidad(2, "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€."));
-        mazoComunidad.add(new CartaComunidad(3, "Colócate en la casilla de Salida. Cobra 2.000.000€."));
-        mazoComunidad.add(new CartaComunidad(4, "Devolución de Hacienda. Cobra 500.000€."));
-        mazoComunidad.add(new CartaComunidad(5, "Retrocede hasta Solar1 para comprar antigüedades exóticas."));
-        mazoComunidad.add(new CartaComunidad(6, "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2.000.000€."));
+        mazoComunidad.add(new monopoly.carta.CajaComunidad(1, "Paga 500.000€ por un fin de semana en un balneario de 5 estrellas.", this));
+        mazoComunidad.add(new monopoly.carta.CajaComunidad(2, "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2.000.000€.", this));
+        mazoComunidad.add(new monopoly.carta.CajaComunidad(3, "Colócate en la casilla de Salida. Cobra 2.000.000€.", this));
+        mazoComunidad.add(new monopoly.carta.CajaComunidad(4, "Devolución de Hacienda. Cobra 500.000€.", this));
+        mazoComunidad.add(new monopoly.carta.CajaComunidad(5, "Retrocede hasta Solar1 para comprar antigüedades exóticas.", this));
+        mazoComunidad.add(new monopoly.carta.CajaComunidad(6, "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2.000.000€.", this));
     }
 
     /*Método que interpreta el comando introducido y toma la accion correspondiente.
@@ -159,8 +157,8 @@ public class Menu {
             case "trato":
                 try {
                     proponerTrato(comando);
-                } catch (TratoInvalidoException e) {
-                    System.out.println(e.getMessage());
+                } catch (MonopolyException e) {
+                    consola.imprimir(e.getMessage());
                 }
                 break;
 
@@ -205,18 +203,22 @@ public class Menu {
                 break;
 
             case "tratos":
-                listarTratos();
+                try {
+                    listarTratos();
+                } catch (MonopolyException e) {
+                    consola.imprimir(e.getMessage());
+                }
                 break;
 
             case "eliminar":
                 if (p.length != 2) {
-                    System.out.println("Sintaxis: eliminar <idTrato>");
+                    consola.imprimir("Sintaxis: eliminar <idTrato>");
                     break;
                 }
                 try {
                     eliminarTrato(p[1]);
-                } catch (TratoNoExisteException | TratoInvalidoException e) {
-                    System.out.println(e.getMessage());
+                } catch (MonopolyException e) {
+                    consola.imprimir(e.getMessage());
                 }
                 break;
 
@@ -267,7 +269,7 @@ public class Menu {
 
             case "listar":
                 if (p.length < 2) {
-                    System.out.println("Uso: listar jugadores|avatares|enventa|edificios");
+                    System.out.println("Uso: listar jugadores|avatares|enventa|edificios|tratos");
                     break;
                 }
                 if (p[1].equalsIgnoreCase("jugadores")) listarJugadores();
@@ -275,6 +277,7 @@ public class Menu {
                 else if (p[1].equalsIgnoreCase("enventa")) listarVenta();
                 else if (p[1].equalsIgnoreCase("edificios") && p.length == 2) listarEdificios();
                 else if (p[1].equalsIgnoreCase("edificios") && p.length == 3) listarEdificiosGrupo(p[2]);
+                else if (p[1].equalsIgnoreCase("tratos") && p.length == 2) analizarComando("tratos");   //es el mismo comando
                 else System.out.println("Comando no válido.");
                 break;
 
@@ -305,13 +308,13 @@ public class Menu {
 
             case "aceptar":
                 if (p.length != 2) {
-                    System.out.println("Sintaxis: aceptar <idTrato>");
+                    consola.imprimir("Sintaxis: aceptar <idTrato>");
                     break;
                 }
                 try {
                     aceptarTrato(p[1]);
-                } catch (TratoNoExisteException | TratoInvalidoException e) {
-                    System.out.println(e.getMessage()); //muestra el error del trato
+                } catch (MonopolyException e) {
+                    consola.imprimir(e.getMessage()); //muestra el error del trato
                 }
                 break;
 
@@ -767,6 +770,7 @@ public class Menu {
 
         Jugador actual = jugadores.get(turno);
         System.out.println("El jugador actual es "+ actual.getNombre());
+        mostrarTratosPendientes(actual);
     }
 
 
@@ -790,122 +794,48 @@ public class Menu {
     }
 
 
-    //metodo para sacar una carta del mazo.
-    private void elegirCarta(Jugador jugadorActual, String tipo){
+    //saca la siguiente carta del mazo ("suerte" o "comunidad") y la ejecuta.
+    public void sacarCarta(String tipo){
         Carta carta;
         if(tipo.equalsIgnoreCase("suerte")){
             carta = mazoSuerte.get(contSuerte);
             contSuerte = (contSuerte+1)%mazoSuerte.size();
         }
-        else if (tipo.equalsIgnoreCase("comunidad")) {
+        else {
             carta = mazoComunidad.get(contComunidad);
             contComunidad = (contComunidad+1) % mazoComunidad.size();
         }
-        else {
-            System.out.println("Tipo de carta no válido ("+tipo+").");
-            return;
-        }
 
-        //mostrar por pantalla.
-        System.out.println(jugadorActual.getNombre() + ", elige una carta: "+ carta.getNumero()+".");
-        System.out.println("Acción: "+carta.getDescripcion());
-        ejecutarCarta(carta,jugadorActual);
+        consola.imprimir(getJugadorActual().getNombre() + ", elige una carta: "+ carta.getNumero()+".");
+        consola.imprimir("Acción: "+carta.getDescripcion());
+        carta.accion();     //polimorfismo: cada carta sabe lo que tiene que hacer
     }
 
-    private void ejecutarCarta(Carta carta, Jugador jugador){
-        String tipo = carta.getTipo();
-        if (tipo.equalsIgnoreCase("suerte")){
-            switch (carta.getNumero()){
-                case 1: //avanza a solar19
-                    moverAcasilla(jugador,tablero.encontrar_casilla("Solar19"),true);
-                    break;
-
-                case 2: //carcel
-                    jugador.encarcelar(tablero.getPosiciones());
-                    tirado = true;
-                    System.out.println("El jugador "+ jugador.getNombre()+ " va directamente a la cárcel sin pasar por la salida");
-                    break;
-
-                case 3: //recibe 1.000.000€
-                    jugador.registrarPremioInversionOBote(1000000);
-                    jugador.sumarFortuna(1000000);
-                    System.out.println(jugador.getNombre() + " recibe 1000000€.");
-                    break;
-
-                case 4: //paga 250.000€ a cada jugador
-                    float total = 250000*(jugadores.size()-1);      //calcula el total a pagar;
-                    if (jugador.getFortuna()<total){
-                        registrarDeuda(total, null,"tasa",null);
-
-                    }
-                    else{
-                        for (Jugador acreedor : jugadores){
-                            if (acreedor!=jugador){
-                                pagar(jugador, 250000, acreedor,"tasa");
-                            }
-                        }
-                    }
-                    break;
-
-                case 5: //retrocede 3 casillas
-                    int posactual = jugador.getAvatar().getLugar().getPosicion();
-                    int nueva = (posactual - 1 - 3 + 40) % 40 + 1;      //+40 para que no haya numeros negativos
-                    moverAcasilla(jugador, tablero.obtenerCasilla(nueva),false);    //al retroceder, no cobra salida.
-                    break;
-
-                case 6: //paga 150.000€
-                    pagar(jugador, 150000,banca, "tasa");
-                    break;
-
-                case 7: //transporte más cercano
-                    transporteMasCercano(jugador);
-                    break;
-
-                default:
-                    System.out.println("Carta de suerte no válida.");
-            }
-        }
-        else if (tipo.equalsIgnoreCase("comunidad")){
-            switch(carta.getNumero()){
-                case 1: //paga 500.000
-                    pagar(jugador,500000,banca,"tasa");
-                    break;
-
-                case 2: //carcel
-                    jugador.encarcelar(tablero.getPosiciones());
-                    tirado = true;
-                    System.out.println("El jugador "+ jugador.getNombre()+ " va directamente a la cárcel sin pasar por la salida");
-                    break;
-
-                case 3: //ir a salida
-                    moverAcasilla(jugador, tablero.encontrar_casilla("Salida"),true);
-                    break;
-
-                case 4: //cobra 500.000€
-                    jugador.sumarFortuna(500000);
-                    jugador.registrarPremioInversionOBote(500000);
-                    System.out.println(jugador.getNombre() + " recibe 500000€.");
-                    break;
-
-                case 5: //retrocede hasta solar1
-                    moverAcasilla(jugador,tablero.encontrar_casilla("Solar1"),false);
-                    break;
-
-                case 6: //ve a solar20
-                    moverAcasilla(jugador,tablero.encontrar_casilla("Solar20"),true);
-                    break;
-
-                default:
-                    System.out.println("Carta de comunidad no válida.");
-            }
-        }
-        else {
-            System.out.println("Tipo de carta no válido ("+tipo+").");
-            return;
-        }
+    //manda al jugador a la cárcel y le quita la tirada. Lo usan las cartas.
+    public void encarcelar(Jugador jugador){
+        jugador.encarcelar(tablero.getPosiciones());
+        tirado = true;
+        consola.imprimir("El jugador "+ jugador.getNombre()+ " va directamente a la cárcel sin pasar por la salida");
     }
 
-    private boolean pagar(Jugador deudor,float cantidad, Jugador acreedor, String concepto){
+    //getters que necesitan las cartas
+    public Jugador getJugadorActual(){
+        return jugadores.get(turno);
+    }
+
+    public ArrayList<Jugador> getJugadores(){
+        return this.jugadores;
+    }
+
+    public Jugador getBanca(){
+        return this.banca;
+    }
+
+    public Tablero getTablero(){
+        return this.tablero;
+    }
+
+    public boolean pagar(Jugador deudor,float cantidad, Jugador acreedor, String concepto){
         if (deudor.getFortuna()<cantidad){
             registrarDeuda(cantidad,acreedor,concepto,null);
             return false;
@@ -931,7 +861,7 @@ public class Menu {
     }
 
     //mueve al jugador a la casilla deseada, y le paga en funcion de si pasa por la salida y si cobrarSalida es true.
-    private void moverAcasilla(Jugador jugador, Casilla destino, boolean cobraSalida){
+    public void moverAcasilla(Jugador jugador, Casilla destino, boolean cobraSalida){
         Avatar av = jugador.getAvatar();
         Casilla origen = av.getLugar();
 
@@ -953,11 +883,11 @@ public class Menu {
         destino.incrementarVisitas();
         String concepto = "alquiler";
         if (destino instanceof Suerte) {
-            elegirCarta(jugador, "suerte");
+            sacarCarta("suerte");
             return;
         }
         if (destino instanceof CajaComunidad) {
-            elegirCarta(jugador, "comunidad");
+            sacarCarta("comunidad");
             return;
         }
         //polimorfismo: cada tipo de casilla hace lo suyo en evaluarCasilla
@@ -987,7 +917,7 @@ public class Menu {
         }
     }
 
-    private void transporteMasCercano(Jugador jugador){
+    public void transporteMasCercano(Jugador jugador){
 
         int pos = jugador.getAvatar().getLugar().getPosicion();
         Transporte destino = null;
@@ -1066,6 +996,7 @@ public class Menu {
 
         int indice = jugadores.indexOf(quebrado);
         jugadores.remove(quebrado);
+        tratos.removeIf(t -> t.participa(quebrado));    //sus tratos ya no se pueden cerrar
         if (indice < turno) turno--;             // por si no fuera el jugador actual
         if (turno >= jugadores.size()) turno = 0;
 
@@ -1077,6 +1008,7 @@ public class Menu {
             System.out.println("¡" + jugadores.get(0).getNombre() + " gana la partida!");
         } else {
             System.out.println("El jugador actual es " + jugadores.get(turno).getNombre());
+            mostrarTratosPendientes(jugadores.get(turno));
         }
     }
 
@@ -1241,7 +1173,7 @@ public class Menu {
         }
     }
 
-    private void registrarDeuda(float cantidad, Jugador acreedor,String concepto, Casilla casilla) {
+    public void registrarDeuda(float cantidad, Jugador acreedor,String concepto, Casilla casilla) {
 
         solvente = false;
         deudaPendiente = cantidad;
@@ -1252,22 +1184,32 @@ public class Menu {
         System.out.println("No tienes dinero suficiente. Debes hipotecar alguna propiedad o declararte en bancarrota.");
     }
 
-    //proponer un trato a otro jugador
-    private void proponerTrato(String comando) throws TratoInvalidoException {
-        //si solo hay un jugador no hay con quien tratar
+    //los comandos de tratos necesitan que la partida tenga al menos 2 jugadores
+    private void comprobarJugadores() throws AccionTurnoException {
         if (jugadores.size() < 2) {
-            throw new TratoInvalidoException("Hacen falta al menos 2 jugadores para jugar.");
+            throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
+    }
+
+    //proponer un trato a otro jugador: trato <jugador>: cambiar (<a>, <b>)
+    private void proponerTrato(String comando) throws MonopolyException {
+        comprobarJugadores();
         Jugador actual = jugadores.get(turno); //el que propone es el del turno
+        String sintaxis = "Sintaxis: trato <jugador>: cambiar (<a>, <b>), donde a y b son <propiedad>, <dinero> o <propiedad> y <dinero>";
 
-        //busco los dos puntos para separar el nombre
+        //busco los separadores del comando, que tienen que estar en orden
         int dosPuntos = comando.indexOf(':');
-        if (dosPuntos == -1) {
-            throw new TratoInvalidoException("Sintaxis: trato <jugador>: cambiar (<a>, <b>)");
+        int abre = comando.indexOf('(');
+        int cierra = comando.lastIndexOf(')');
+        if (dosPuntos == -1 || abre < dosPuntos || cierra < abre || cierra != comando.length() - 1) {
+            throw new ComandoInvalidoException(sintaxis);
         }
-
-        //nombre del otro jugador
-        String nombre = comando.substring(5, dosPuntos).trim();
+        String nombre = comando.substring(5, dosPuntos).trim();             //entre "trato" y los dos puntos
+        String accion = comando.substring(dosPuntos + 1, abre).trim();      //entre los dos puntos y el parentesis
+        String[] lados = comando.substring(abre + 1, cierra).split(",", -1);  //-1 para detectar comas de más
+        if (!accion.equalsIgnoreCase("cambiar") || lados.length != 2) {
+            throw new ComandoInvalidoException(sintaxis);
+        }
 
         //busco al receptor
         Jugador receptor = null;
@@ -1278,189 +1220,148 @@ public class Menu {
             }
         }
         if (receptor == null) { //no existe
-            throw new TratoInvalidoException("No existe el jugador " + nombre + ".");
+            throw new TratoInvalidoException("No se puede proponer el trato: no existe el jugador " + nombre + ".");
         }
         if (receptor == actual) { //no puede ser uno mismo
-            throw new TratoInvalidoException("No puedes proponerte un trato a ti mismo.");
+            throw new TratoInvalidoException("No se puede proponer el trato: no puedes hacer un trato contigo mismo.");
         }
 
+        //cada lado puede tener propiedad, dinero o las dos cosas
+        Propiedad propiedadDa = propiedadDelLado(lados[0]);
+        long dineroDa = dineroDelLado(lados[0]);
+        Propiedad propiedadPide = propiedadDelLado(lados[1]);
+        long dineroPide = dineroDelLado(lados[1]);
 
-        //saco lo que va entre parentesis
-        int abre = comando.indexOf('(');
-        int cierra = comando.lastIndexOf(')');
-        if (abre == -1 || cierra == -1 || cierra < abre) { //formato mal
-            throw new TratoInvalidoException("Formato incorrecto. Uso: trato <jugador>: cambiar (<algo>, <algo>)");
-        }
-        String dentro = comando.substring(abre + 1, cierra);
-
-        //separo lo que doy y lo que pido
-        String[] partes = dentro.split(",");
-        if (partes.length != 2) {
-            throw new TratoInvalidoException("Hay que indicar dos cosas separadas por coma.");
-        }
-        String loQueDoy = partes[0].trim();
-        String loQuePido = partes[1].trim();
-
-        //cada lado puede ser propiedad o dinero
-        Propiedad propiedadDa = null;
-        float dineroDa = 0;
-        Propiedad propiedadPide = null;
-        float dineroPide = 0;
-
-        //lo que doy
-        if (esNumero(loQueDoy)) {
-            dineroDa = Float.parseFloat(loQueDoy);
-        } else {
-            Casilla c = tablero.encontrar_casilla(loQueDoy);
-            if (!(c instanceof Propiedad)) { //no existe o no se puede comprar
-                throw new TratoInvalidoException("No existe la propiedad " + loQueDoy + ".");
-            }
-            propiedadDa = (Propiedad) c;
-            if (propiedadDa.getDuenho() != actual) { //tiene que ser mia
-                throw new TratoInvalidoException("No puedes ofrecer " + loQueDoy + " porque no te pertenece.");
-            }
+        //los 5 tratos del enunciado tienen dinero en un lado como mucho
+        if (dineroDa > 0 && dineroPide > 0) {
+            throw new TratoInvalidoException("No se puede proponer el trato: solo puede haber dinero en uno de los dos lados.");
         }
 
-        //lo que pido
-        if (esNumero(loQuePido)) {
-            dineroPide = Float.parseFloat(loQuePido);
-        } else {
-            Casilla c2 = tablero.encontrar_casilla(loQuePido);
-            if (!(c2 instanceof Propiedad)) {
-                throw new TratoInvalidoException("No existe la propiedad " + loQuePido + ".");
-            }
-            propiedadPide = (Propiedad) c2;
-            if (propiedadPide.getDuenho() != receptor) { //tiene que ser del otro
-                throw new TratoInvalidoException(receptor.getNombre() + " no es dueño de " + loQuePido + ".");
-            }
-        }
-
-        //dinero por dinero no vale
-        if (propiedadDa == null && propiedadPide == null) {
-            throw new TratoInvalidoException("Un trato no puede ser solo dinero por dinero.");
-        }
-        //nada de dinero negativo
-        if (dineroDa < 0 || dineroPide < 0) {
-            throw new TratoInvalidoException("El dinero no puede ser negativo.");
-        }
-
-        //creo el trato y lo guardo
         Trato trato = new Trato(actual, receptor, propiedadDa, dineroDa, propiedadPide, dineroPide);
+        try {
+            trato.validarPropuesta();
+        } catch (TratoInvalidoException e) {
+            throw new TratoInvalidoException("No se puede proponer el trato: " + e.getMessage());
+        }
+        trato.asignarId();
         tratos.add(trato);
-        System.out.println(receptor.getNombre() + ", ¿te doy " + loQueDoy + " y tú me das " + loQuePido + "?");
+        consola.imprimir(trato.descripcionPregunta());
+    }
+
+    //propiedad que hay en un lado del trato ("Solar1" o "Solar1 y 300000"), o null si solo hay dinero
+    private Propiedad propiedadDelLado(String lado) throws MonopolyException {
+        Propiedad propiedad = null;
+        for (String trozo : lado.trim().split("\\s+y\\s+")) {
+            if (esNumero(trozo)) continue;
+
+            Casilla c = tablero.encontrar_casilla(trozo);
+            if (!(c instanceof Propiedad)) { //no existe o no se puede comprar
+                throw new CasillaNoExisteException("No se puede proponer el trato: no existe la propiedad " + trozo + ".");
+            }
+            if (propiedad != null) {
+                throw new TratoInvalidoException("No se puede proponer el trato: solo puede haber una propiedad en cada lado.");
+            }
+            propiedad = (Propiedad) c;
+        }
+        return propiedad;
+    }
+
+    //dinero que hay en un lado del trato, o 0 si solo hay una propiedad
+    private long dineroDelLado(String lado) throws TratoInvalidoException {
+        long dinero = 0;
+        for (String trozo : lado.trim().split("\\s+y\\s+")) {
+            if (!esNumero(trozo)) continue;
+
+            if (dinero != 0) {
+                throw new TratoInvalidoException("No se puede proponer el trato: solo puede haber una cantidad en cada lado.");
+            }
+            dinero = Long.parseLong(trozo);
+            if (dinero <= 0) {
+                throw new TratoInvalidoException("No se puede proponer el trato: el dinero tiene que ser mayor que 0.");
+            }
+        }
+        return dinero;
     }
 
     //mira si el texto es un numero
     private boolean esNumero(String texto) {
         try {
-            Float.parseFloat(texto);
+            Long.parseLong(texto);
             return true;
         } catch (NumberFormatException e) { //no es numero
             return false;
         }
     }
 
-    //aceptar un trato que me propusieron
-    private void aceptarTrato(String id) throws TratoNoExisteException, TratoInvalidoException {
-        Jugador actual = jugadores.get(turno);
-
-        //busco el trato por su id
-        Trato trato = null;
+    //busca un trato por su id
+    private Trato buscarTrato(String id) throws TratoNoExisteException {
         for (Trato t : tratos) {
             if (t.getId().equalsIgnoreCase(id)) {
-                trato = t;
-                break;
+                return t;
             }
         }
-        if (trato == null) {
-            throw new TratoNoExisteException("No existe el trato " + id + ".");
-        }
+        throw new TratoNoExisteException("No existe el trato " + id + ".");
+    }
+
+    //aceptar un trato que me propusieron
+    private void aceptarTrato(String id) throws MonopolyException {
+        comprobarJugadores();
+        Jugador actual = jugadores.get(turno);
+        Trato trato = buscarTrato(id);
+
         //solo lo puede aceptar a quien se lo propusieron
         if (trato.getJugadorRecibe() != actual) {
-            throw new TratoInvalidoException("Ese trato no es para ti.");
+            throw new TratoInvalidoException("El trato no puede ser aceptado: no se le ha propuesto a " + actual.getNombre() + ".");
+        }
+        //desde que se propuso pueden haber cambiado los dueños o el dinero
+        try {
+            trato.validar();
+        } catch (TratoInvalidoException e) {
+            throw new TratoInvalidoException("El trato no puede ser aceptado: " + e.getMessage());
         }
 
-        Jugador propone = trato.getJugadorPropone();
-
-        //el que propone tiene que seguir teniendo lo que ofrece
-        if (trato.getOferta() != null && trato.getOferta().getDuenho() != propone) {
-            throw new TratoInvalidoException(propone.getNombre() + " ya no tiene " + trato.getOferta().getNombre() + ".");
-        }
-        if (propone.getFortuna() < trato.getDineroOferta()) {
-            throw new TratoInvalidoException(propone.getNombre() + " no tiene dinero suficiente.");
-        }
-
-        //yo tengo que seguir teniendo lo que me piden
-        if (trato.getDemanda() != null && trato.getDemanda().getDuenho() != actual) {
-            throw new TratoInvalidoException("Ya no tienes " + trato.getDemanda().getNombre() + ".");
-        }
-        if (actual.getFortuna() < trato.getDineroDemanda()) {
-            throw new TratoInvalidoException("No tienes dinero suficiente.");
-        }
-
-        //la propiedad que ofrece pasa a mi
-        if (trato.getOferta() != null) {
-            Propiedad p = trato.getOferta();
-            propone.eliminarPropiedad(p);
-            actual.anhadirPropiedad(p);
-            p.setDuenho(actual);
-        }
-        //la propiedad que pide pasa a el
-        if (trato.getDemanda() != null) {
-            Propiedad p2 = trato.getDemanda();
-            actual.eliminarPropiedad(p2);
-            propone.anhadirPropiedad(p2);
-            p2.setDuenho(propone);
-        }
-
-        //el dinero
-        propone.sumarFortuna(-trato.getDineroOferta());
-        actual.sumarFortuna(trato.getDineroOferta());
-        actual.sumarFortuna(-trato.getDineroDemanda());
-        propone.sumarFortuna(trato.getDineroDemanda());
-
-        //el trato ya esta hecho, lo quito
-        tratos.remove(trato);
-        System.out.println("Se ha aceptado el trato " + trato.getId() + ".");
+        trato.ejecutar();
+        tratos.remove(trato);   //el trato ya esta hecho, lo quito
+        consola.imprimir(trato.descripcionAceptado());
+        reintentarDeuda(actual);    //si tenía una deuda, igual ahora puede pagarla
     }
 
     //listar los tratos que me han propuesto
-    private void listarTratos() {
-        Jugador actual = jugadores.get(turno);
-        boolean hay = false;
-        for (Trato t : tratos) {
-            if (t.getJugadorRecibe() == actual) {
-                System.out.println(t); //usa el toString de Trato
-                hay = true;
-            }
-        }
-        if (!hay) {
-            System.out.println("No tienes tratos pendientes.");
+    private void listarTratos() throws MonopolyException {
+        comprobarJugadores();
+        if (!mostrarTratosPendientes(jugadores.get(turno))) {
+            consola.imprimir("No tienes tratos pendientes.");
         }
     }
 
-    //eliminar un trato que propuse yo
-    private void eliminarTrato(String id) throws TratoNoExisteException, TratoInvalidoException {
-        Jugador actual = jugadores.get(turno);
-
-        Trato trato = null;
+    //muestra los tratos propuestos a un jugador. Devuelve false si no tiene ninguno.
+    private boolean mostrarTratosPendientes(Jugador jugador) {
+        String texto = "";
         for (Trato t : tratos) {
-            if (t.getId().equalsIgnoreCase(id)) {
-                trato = t;
-                break;
+            if (t.getJugadorRecibe() == jugador) {
+                if (!texto.isEmpty()) texto += ",\n";
+                texto += t; //usa el toString de Trato
             }
         }
-        if (trato == null) {
-            throw new TratoNoExisteException("No existe el trato " + id + ".");
+        if (texto.isEmpty()) {
+            return false;
         }
+        consola.imprimir(texto);
+        return true;
+    }
+
+    //eliminar un trato que propuse yo
+    private void eliminarTrato(String id) throws MonopolyException {
+        comprobarJugadores();
+        Trato trato = buscarTrato(id);
+
         //solo puede borrarlo quien lo propuso
-        if (trato.getJugadorPropone() != actual) {
+        if (trato.getJugadorPropone() != jugadores.get(turno)) {
             throw new TratoInvalidoException("Solo puedes eliminar tratos que hayas propuesto tú.");
         }
         tratos.remove(trato);
-        System.out.println("Se ha eliminado el " + trato.getId() + ".");
+        consola.imprimir("Se ha eliminado el " + trato.getId() + ".");
     }
 
 
 }
-

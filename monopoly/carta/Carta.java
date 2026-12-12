@@ -1,20 +1,28 @@
 package monopoly.carta;
 
+import monopoly.Menu;
+
+/* Clase raíz de la jerarquía de cartas (requisito 28).
+ * Tiene lo común a todas: número, descripción y el juego sobre el que actúan.
+ */
 public abstract class Carta {
 
     private int numero;                 //numero asignado a esa carta, 1 a 7 en suerte, y 1 a 6 en comunidad
     private String descripcion;         //descripción que se le muestra al jugador
+    private Menu juego;                 //partida en la que está la carta, para poder mover jugadores, cobrar...
 
 
     //no hace falta constructor vacio ya que no hay arraylist.
-    public Carta(int numero, String descripcion){
+    public Carta(int numero, String descripcion, Menu juego){
         this.numero = numero;
         this.descripcion = descripcion;
+        this.juego = juego;
     }
 
-    //getters y setters
-    public abstract String getTipo();
+    // Requisito 28: lo que hace la carta. El jugador afectado es juego.getJugadorActual().
+    public abstract void accion();
 
+    //getters y setters
     public int getNumero(){
         return this.numero;
     }
@@ -31,5 +39,7 @@ public abstract class Carta {
         this.descripcion = descripcion;
     }
 
-    public abstract void accion();
+    protected Menu getJuego(){
+        return this.juego;
+    }
 }
