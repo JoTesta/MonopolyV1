@@ -20,7 +20,6 @@ public abstract class Propiedad extends Casilla{
         this.hipotecada = false;
         this.rentabilidad = 0;
     }
-
     //getters y setters.
     public Jugador getDuenho() { return duenho; }
     public void setDuenho(Jugador duenho) { this.duenho = duenho; }

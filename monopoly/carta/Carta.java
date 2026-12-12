@@ -1,28 +1,19 @@
-package monopoly;
+package monopoly.carta;
 
-import partida.*;                       //importamos partida para usar jugador avatar y dado.
+public abstract class Carta {
 
-public class Carta {
-    private String tipo;
     private int numero;                 //numero asignado a esa carta, 1 a 7 en suerte, y 1 a 6 en comunidad
     private String descripcion;         //descripción que se le muestra al jugador
 
 
     //no hace falta constructor vacio ya que no hay arraylist.
-    public Carta(String tipo, int numero, String descripcion){
-        this.tipo = tipo;
+    public Carta(int numero, String descripcion){
         this.numero = numero;
         this.descripcion = descripcion;
     }
 
     //getters y setters
-    public String getTipo(){
-        return this.tipo;
-    }
-
-    public void setTipo(String tipo){
-        this.tipo =tipo;
-    }
+    public abstract String getTipo();
 
     public int getNumero(){
         return this.numero;
@@ -39,4 +30,6 @@ public class Carta {
     public void setDescripcion(String descripcion){
         this.descripcion = descripcion;
     }
+
+    public abstract void accion();
 }
