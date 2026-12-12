@@ -1,6 +1,8 @@
 package monopoly;
 
+import monopoly.casillas.Propiedad;
 import partida.Jugador;
+
 
 public class Trato {
 
@@ -8,14 +10,14 @@ public class Trato {
     private String id;
     private Jugador jugador_propone;
     private Jugador jugador_recibe;
-    private Casilla oferta;
+    private Propiedad oferta;
     private float dinero_oferta;
-    private Casilla demanda;
+    private Propiedad demanda;
     private float dinero_demanda;
 
     public Trato(Jugador jugador_propone, Jugador jugador_recibe,
-                 Casilla oferta, float dinero_oferta,
-                 Casilla demanda, float dinero_demanda) {
+                 Propiedad oferta, float dinero_oferta,
+                 Propiedad demanda, float dinero_demanda) {
 
         this.jugador_propone = jugador_propone;
         this.jugador_recibe = jugador_recibe;
@@ -42,7 +44,7 @@ public class Trato {
         return this.jugador_recibe;
     }
 
-    public Casilla getOferta() {
+    public Propiedad getOferta() {
         return this.oferta;
     }
 
@@ -50,7 +52,7 @@ public class Trato {
         return this.dinero_oferta;
     }
 
-    public Casilla getDemanda() {
+    public Propiedad getDemanda() {
         return this.demanda;
     }
 
@@ -59,7 +61,7 @@ public class Trato {
     }
 
     // Convierte un lado del trato en texto: "Solar1", "300000" o "Solar1 y 300000"
-    private String textoLado(Casilla propiedad, float dinero) {
+    private String textoLado(Propiedad propiedad, float dinero) {
         if (propiedad != null && dinero > 0) {
             return propiedad.getNombre() + " y " + (long) dinero;
         } else if (propiedad != null) {
