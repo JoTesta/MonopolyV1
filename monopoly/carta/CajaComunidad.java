@@ -1,16 +1,16 @@
 package monopoly.carta;
 
-import monopoly.Menu;
+import monopoly.Juego;
 import partida.Jugador;
 
 public class CajaComunidad extends Carta {
-    public CajaComunidad(int numero, String descripcion, Menu juego){
+    public CajaComunidad(int numero, String descripcion, Juego juego){
         super(numero, descripcion, juego);
     }
 
     @Override
     public void accion(){
-        Menu juego = getJuego();
+        Juego juego = getJuego();
         Jugador jugador = juego.getJugadorActual();
 
         switch (getNumero()){
@@ -29,7 +29,7 @@ public class CajaComunidad extends Carta {
             case 4: //cobra 500.000€
                 jugador.sumarFortuna(500000);
                 jugador.registrarPremioInversionOBote(500000);
-                Menu.consola.imprimir(jugador.getNombre() + " recibe 500000€.");
+                Juego.consola.imprimir(jugador.getNombre() + " recibe 500000€.");
                 break;
 
             case 5: //retrocede hasta solar1
@@ -41,7 +41,7 @@ public class CajaComunidad extends Carta {
                 break;
 
             default:
-                Menu.consola.imprimir("Carta de comunidad no válida.");
+                Juego.consola.imprimir("Carta de comunidad no válida.");
         }
     }
 }

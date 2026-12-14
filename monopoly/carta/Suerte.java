@@ -1,16 +1,16 @@
 package monopoly.carta;
 
-import monopoly.Menu;
+import monopoly.Juego;
 import partida.Jugador;
 
 public class Suerte extends Carta {
-    public Suerte(int numero, String descripcion, Menu juego){
+    public Suerte(int numero, String descripcion, Juego juego){
         super(numero, descripcion, juego);
     }
 
     @Override
     public void accion(){
-        Menu juego = getJuego();
+        Juego juego = getJuego();
         Jugador jugador = juego.getJugadorActual();
 
         switch (getNumero()){
@@ -25,7 +25,7 @@ public class Suerte extends Carta {
             case 3: //recibe 1.000.000€
                 jugador.sumarFortuna(1000000);
                 jugador.registrarPremioInversionOBote(1000000);
-                Menu.consola.imprimir(jugador.getNombre() + " recibe 1000000€.");
+                Juego.consola.imprimir(jugador.getNombre() + " recibe 1000000€.");
                 break;
 
             case 4: //paga 250.000€ a cada jugador
@@ -57,7 +57,7 @@ public class Suerte extends Carta {
                 break;
 
             default:
-                Menu.consola.imprimir("Carta de suerte no válida.");
+                Juego.consola.imprimir("Carta de suerte no válida.");
         }
     }
 }
