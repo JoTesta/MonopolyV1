@@ -257,6 +257,7 @@ public class Juego implements Comando {
                 if (p[1].equalsIgnoreCase("jugadores")) listarJugadores();
                 else if (p[1].equalsIgnoreCase("avatares")) listarAvatares();
                 else if (p[1].equalsIgnoreCase("enventa")) listarVenta();
+                else if (p[1].equalsIgnoreCase("tratos") && p.length == 2) listarTratos();
                 else if (p[1].equalsIgnoreCase("edificios") && p.length == 2) listarEdificios();
                 else if (p[1].equalsIgnoreCase("edificios") && p.length == 3) listarEdificiosGrupo(p[2]);
                 else throw new ComandoInvalidoException("Comando no válido.");
@@ -711,6 +712,7 @@ public class Juego implements Comando {
 
         Jugador actual = jugadores.get(turno);
         consola.imprimir("El jugador actual es "+ actual.getNombre());
+        mostrarTratosPendientes(actual);    //se le muestran los tratos que le han propuesto
     }
 
 
@@ -923,6 +925,7 @@ public class Juego implements Comando {
 
         int indice = jugadores.indexOf(quebrado);
         jugadores.remove(quebrado);
+        tratos.removeIf(t -> t.participa(quebrado));    //sus tratos ya no se pueden cerrar
         if (indice < turno) turno--;             // por si no fuera el jugador actual
         if (turno >= jugadores.size()) turno = 0;
 
@@ -934,6 +937,7 @@ public class Juego implements Comando {
             consola.imprimir("¡" + jugadores.get(0).getNombre() + " gana la partida!");
         } else {
             consola.imprimir("El jugador actual es " + jugadores.get(turno).getNombre());
+            mostrarTratosPendientes(jugadores.get(turno));
         }
     }
 
@@ -1099,22 +1103,32 @@ public class Juego implements Comando {
         consola.imprimir("No tienes dinero suficiente. Debes hipotecar alguna propiedad o declararte en bancarrota.");
     }
 
-    //proponer un trato a otro jugador
-    private void proponerTrato(String comando) throws TratoInvalidoException {
-        //si solo hay un jugador no hay con quien tratar
+    //los comandos de tratos necesitan que la partida tenga al menos 2 jugadores
+    private void comprobarJugadores() throws AccionTurnoException {
         if (jugadores.size() < 2) {
-            throw new TratoInvalidoException("Hacen falta al menos 2 jugadores para jugar.");
+            throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
+    }
+
+    //proponer un trato a otro jugador: trato <jugador>: cambiar (<a>, <b>)
+    private void proponerTrato(String comando) throws MonopolyException {
+        comprobarJugadores();
         Jugador actual = jugadores.get(turno); //el que propone es el del turno
+        String sintaxis = "Sintaxis: trato <jugador>: cambiar (<a>, <b>), donde a y b son <propiedad>, <dinero> o <propiedad> y <dinero>";
 
-        //busco los dos puntos para separar el nombre
+        //busco los separadores del comando, que tienen que estar en orden
         int dosPuntos = comando.indexOf(':');
-        if (dosPuntos == -1) {
-            throw new TratoInvalidoException("Sintaxis: trato <jugador>: cambiar (<a>, <b>)");
+        int abre = comando.indexOf('(');
+        int cierra = comando.lastIndexOf(')');
+        if (dosPuntos == -1 || abre < dosPuntos || cierra < abre || cierra != comando.length() - 1) {
+            throw new ComandoInvalidoException(sintaxis);
         }
-
-        //nombre del otro jugador
-        String nombre = comando.substring(5, dosPuntos).trim();
+        String nombre = comando.substring(5, dosPuntos).trim();             //entre "trato" y los dos puntos
+        String accion = comando.substring(dosPuntos + 1, abre).trim();      //entre los dos puntos y el parentesis
+        String[] lados = comando.substring(abre + 1, cierra).split(",", -1);  //-1 para detectar comas de más
+        if (!accion.equalsIgnoreCase("cambiar") || lados.length != 2) {
+            throw new ComandoInvalidoException(sintaxis);
+        }
 
         //busco al receptor
         Jugador receptor = null;
@@ -1125,183 +1139,143 @@ public class Juego implements Comando {
             }
         }
         if (receptor == null) { //no existe
-            throw new TratoInvalidoException("No existe el jugador " + nombre + ".");
+            throw new TratoInvalidoException("No se puede proponer el trato: no existe el jugador " + nombre + ".");
         }
         if (receptor == actual) { //no puede ser uno mismo
-            throw new TratoInvalidoException("No puedes proponerte un trato a ti mismo.");
+            throw new TratoInvalidoException("No se puede proponer el trato: no puedes hacer un trato contigo mismo.");
         }
 
+        //cada lado puede tener propiedad, dinero o las dos cosas
+        Propiedad propiedadDa = propiedadDelLado(lados[0]);
+        long dineroDa = dineroDelLado(lados[0]);
+        Propiedad propiedadPide = propiedadDelLado(lados[1]);
+        long dineroPide = dineroDelLado(lados[1]);
 
-        //saco lo que va entre parentesis
-        int abre = comando.indexOf('(');
-        int cierra = comando.lastIndexOf(')');
-        if (abre == -1 || cierra == -1 || cierra < abre) { //formato mal
-            throw new TratoInvalidoException("Formato incorrecto. Uso: trato <jugador>: cambiar (<algo>, <algo>)");
-        }
-        String dentro = comando.substring(abre + 1, cierra);
-
-        //separo lo que doy y lo que pido
-        String[] partes = dentro.split(",");
-        if (partes.length != 2) {
-            throw new TratoInvalidoException("Hay que indicar dos cosas separadas por coma.");
-        }
-        String loQueDoy = partes[0].trim();
-        String loQuePido = partes[1].trim();
-
-        //cada lado puede ser propiedad o dinero
-        Propiedad propiedadDa = null;
-        float dineroDa = 0;
-        Propiedad propiedadPide = null;
-        float dineroPide = 0;
-
-        //lo que doy
-        if (esNumero(loQueDoy)) {
-            dineroDa = Float.parseFloat(loQueDoy);
-        } else {
-            Casilla c = tablero.encontrar_casilla(loQueDoy);
-            if (!(c instanceof Propiedad)) { //no existe o no se puede comprar
-                throw new TratoInvalidoException("No existe la propiedad " + loQueDoy + ".");
-            }
-            propiedadDa = (Propiedad) c;
-            if (propiedadDa.getDuenho() != actual) { //tiene que ser mia
-                throw new TratoInvalidoException("No puedes ofrecer " + loQueDoy + " porque no te pertenece.");
-            }
+        //los 5 tratos del enunciado tienen dinero en un lado como mucho
+        if (dineroDa > 0 && dineroPide > 0) {
+            throw new TratoInvalidoException("No se puede proponer el trato: solo puede haber dinero en uno de los dos lados.");
         }
 
-        //lo que pido
-        if (esNumero(loQuePido)) {
-            dineroPide = Float.parseFloat(loQuePido);
-        } else {
-            Casilla c2 = tablero.encontrar_casilla(loQuePido);
-            if (!(c2 instanceof Propiedad)) {
-                throw new TratoInvalidoException("No existe la propiedad " + loQuePido + ".");
-            }
-            propiedadPide = (Propiedad) c2;
-            if (propiedadPide.getDuenho() != receptor) { //tiene que ser del otro
-                throw new TratoInvalidoException(receptor.getNombre() + " no es dueño de " + loQuePido + ".");
-            }
-        }
-
-        //dinero por dinero no vale
-        if (propiedadDa == null && propiedadPide == null) {
-            throw new TratoInvalidoException("Un trato no puede ser solo dinero por dinero.");
-        }
-        //nada de dinero negativo
-        if (dineroDa < 0 || dineroPide < 0) {
-            throw new TratoInvalidoException("El dinero no puede ser negativo.");
-        }
-
-        //creo el trato y lo guardo
         Trato trato = new Trato(actual, receptor, propiedadDa, dineroDa, propiedadPide, dineroPide);
+        try {
+            trato.validarPropuesta();
+        } catch (TratoInvalidoException e) {
+            throw new TratoInvalidoException("No se puede proponer el trato: " + e.getMessage());
+        }
+        trato.asignarId();
         tratos.add(trato);
-        consola.imprimir(receptor.getNombre() + ", ¿te doy " + loQueDoy + " y tú me das " + loQuePido + "?");
+        consola.imprimir(trato.descripcionPregunta());
+    }
+
+    //propiedad que hay en un lado del trato ("Solar1" o "Solar1 y 300000"), o null si solo hay dinero
+    private Propiedad propiedadDelLado(String lado) throws MonopolyException {
+        Propiedad propiedad = null;
+        for (String trozo : lado.trim().split("\\s+y\\s+")) {
+            if (esNumero(trozo)) continue;
+
+            Casilla c = tablero.encontrar_casilla(trozo);
+            if (!(c instanceof Propiedad)) { //no existe o no se puede comprar
+                throw new CasillaNoExisteException("No se puede proponer el trato: no existe la propiedad " + trozo + ".");
+            }
+            if (propiedad != null) {
+                throw new TratoInvalidoException("No se puede proponer el trato: solo puede haber una propiedad en cada lado.");
+            }
+            propiedad = (Propiedad) c;
+        }
+        return propiedad;
+    }
+
+    //dinero que hay en un lado del trato, o 0 si solo hay una propiedad
+    private long dineroDelLado(String lado) throws TratoInvalidoException {
+        long dinero = 0;
+        for (String trozo : lado.trim().split("\\s+y\\s+")) {
+            if (!esNumero(trozo)) continue;
+
+            if (dinero != 0) {
+                throw new TratoInvalidoException("No se puede proponer el trato: solo puede haber una cantidad en cada lado.");
+            }
+            dinero = Long.parseLong(trozo);
+            if (dinero <= 0) {
+                throw new TratoInvalidoException("No se puede proponer el trato: el dinero tiene que ser mayor que 0.");
+            }
+        }
+        return dinero;
     }
 
     //mira si el texto es un numero
     private boolean esNumero(String texto) {
         try {
-            Float.parseFloat(texto);
+            Long.parseLong(texto);
             return true;
         } catch (NumberFormatException e) { //no es numero
             return false;
         }
     }
 
-    //aceptar un trato que me propusieron
-    private void aceptarTrato(String id) throws TratoNoExisteException, TratoInvalidoException {
-        Jugador actual = jugadores.get(turno);
-
-        //busco el trato por su id
-        Trato trato = null;
+    //busca un trato por su id
+    private Trato buscarTrato(String id) throws TratoNoExisteException {
         for (Trato t : tratos) {
             if (t.getId().equalsIgnoreCase(id)) {
-                trato = t;
-                break;
+                return t;
             }
         }
-        if (trato == null) {
-            throw new TratoNoExisteException("No existe el trato " + id + ".");
-        }
+        throw new TratoNoExisteException("No existe el trato " + id + ".");
+    }
+
+    //aceptar un trato que me propusieron
+    private void aceptarTrato(String id) throws MonopolyException {
+        comprobarJugadores();
+        Jugador actual = jugadores.get(turno);
+        Trato trato = buscarTrato(id);
+
         //solo lo puede aceptar a quien se lo propusieron
         if (trato.getJugadorRecibe() != actual) {
-            throw new TratoInvalidoException("Ese trato no es para ti.");
+            throw new TratoInvalidoException("El trato no puede ser aceptado: no se le ha propuesto a " + actual.getNombre() + ".");
+        }
+        //desde que se propuso pueden haber cambiado los dueños o el dinero
+        try {
+            trato.validar();
+        } catch (TratoInvalidoException e) {
+            throw new TratoInvalidoException("El trato no puede ser aceptado: " + e.getMessage());
         }
 
-        Jugador propone = trato.getJugadorPropone();
-
-        //el que propone tiene que seguir teniendo lo que ofrece
-        if (trato.getOferta() != null && trato.getOferta().getDuenho() != propone) {
-            throw new TratoInvalidoException(propone.getNombre() + " ya no tiene " + trato.getOferta().getNombre() + ".");
-        }
-        if (propone.getFortuna() < trato.getDineroOferta()) {
-            throw new TratoInvalidoException(propone.getNombre() + " no tiene dinero suficiente.");
-        }
-
-        //yo tengo que seguir teniendo lo que me piden
-        if (trato.getDemanda() != null && trato.getDemanda().getDuenho() != actual) {
-            throw new TratoInvalidoException("Ya no tienes " + trato.getDemanda().getNombre() + ".");
-        }
-        if (actual.getFortuna() < trato.getDineroDemanda()) {
-            throw new TratoInvalidoException("No tienes dinero suficiente.");
-        }
-
-        //la propiedad que ofrece pasa a mi
-        if (trato.getOferta() != null) {
-            Propiedad p = trato.getOferta();
-            propone.eliminarPropiedad(p);
-            actual.anhadirPropiedad(p);
-            p.setDuenho(actual);
-        }
-        //la propiedad que pide pasa a el
-        if (trato.getDemanda() != null) {
-            Propiedad p2 = trato.getDemanda();
-            actual.eliminarPropiedad(p2);
-            propone.anhadirPropiedad(p2);
-            p2.setDuenho(propone);
-        }
-
-        //el dinero
-        propone.sumarFortuna(-trato.getDineroOferta());
-        actual.sumarFortuna(trato.getDineroOferta());
-        actual.sumarFortuna(-trato.getDineroDemanda());
-        propone.sumarFortuna(trato.getDineroDemanda());
-
-        //el trato ya esta hecho, lo quito
-        tratos.remove(trato);
-        consola.imprimir("Se ha aceptado el trato " + trato.getId() + ".");
+        trato.ejecutar();
+        tratos.remove(trato);   //el trato ya esta hecho, lo quito
+        consola.imprimir(trato.descripcionAceptado());
+        reintentarDeuda(actual);    //si tenía una deuda, igual ahora puede pagarla
     }
 
     //listar los tratos que me han propuesto
-    private void listarTratos() {
-        Jugador actual = jugadores.get(turno);
-        boolean hay = false;
-        for (Trato t : tratos) {
-            if (t.getJugadorRecibe() == actual) {
-                consola.imprimir(t.toString()); //usa el toString de Trato
-                hay = true;
-            }
-        }
-        if (!hay) {
+    private void listarTratos() throws MonopolyException {
+        comprobarJugadores();
+        if (!mostrarTratosPendientes(jugadores.get(turno))) {
             consola.imprimir("No tienes tratos pendientes.");
         }
     }
 
-    //eliminar un trato que propuse yo
-    private void eliminarTrato(String id) throws TratoNoExisteException, TratoInvalidoException {
-        Jugador actual = jugadores.get(turno);
-
-        Trato trato = null;
+    //muestra los tratos propuestos a un jugador. Devuelve false si no tiene ninguno.
+    private boolean mostrarTratosPendientes(Jugador jugador) {
+        String texto = "";
         for (Trato t : tratos) {
-            if (t.getId().equalsIgnoreCase(id)) {
-                trato = t;
-                break;
+            if (t.getJugadorRecibe() == jugador) {
+                if (!texto.isEmpty()) texto += ",\n";
+                texto += t; //usa el toString de Trato
             }
         }
-        if (trato == null) {
-            throw new TratoNoExisteException("No existe el trato " + id + ".");
+        if (texto.isEmpty()) {
+            return false;
         }
+        consola.imprimir(texto);
+        return true;
+    }
+
+    //eliminar un trato que propuse yo
+    private void eliminarTrato(String id) throws MonopolyException {
+        comprobarJugadores();
+        Trato trato = buscarTrato(id);
+
         //solo puede borrarlo quien lo propuso
-        if (trato.getJugadorPropone() != actual) {
+        if (trato.getJugadorPropone() != jugadores.get(turno)) {
             throw new TratoInvalidoException("Solo puedes eliminar tratos que hayas propuesto tú.");
         }
         tratos.remove(trato);
