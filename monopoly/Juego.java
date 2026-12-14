@@ -62,8 +62,20 @@ public class Juego implements Comando {
 
             try {
                 analizarComando(linea);
+            } catch (ComandoInvalidoException e) {
+                consola.imprimir("Error de comando: " + e.getMessage());
+            } catch (CasillaNoExisteException e) {
+                consola.imprimir("Error de casilla: " + e.getMessage());
+            } catch (NoEsPropietarioException e) {
+                consola.imprimir("Error de propiedad: " + e.getMessage());
+            } catch (FortunaInsuficienteException e) {
+                consola.imprimir("Error de dinero: " + e.getMessage());
+            } catch (AccionTurnoException e) {
+                consola.imprimir("Error de turno: " + e.getMessage());
+            } catch (OperacionNoPermitidaException e) {
+                consola.imprimir("Operación no permitida: " + e.getMessage());
             } catch (MonopolyException e) {
-                consola.imprimir(e.getMessage());
+                consola.imprimir("Error del juego: " + e.getMessage());
             }
         }
     }
@@ -88,7 +100,9 @@ public class Juego implements Comando {
         crearMazos();
     }
 
-    private void crearJugador(String nombre, String tipo) throws MonopolyException {
+    @Override
+
+    public void crearJugador(String nombre, String tipo) throws MonopolyException {
         if (jugadores.size() >= 4) {
             throw new AccionTurnoException("Ya hay 4 jugadores registrados, no se pueden añadir más");
         }
@@ -160,7 +174,7 @@ public class Juego implements Comando {
                 break;
 
             case "ver":
-                consola.imprimir(tablero.toString());
+                ver();
                 break;
 
             case "lanzar":
@@ -301,10 +315,16 @@ public class Juego implements Comando {
         }
     }
 
+    @Override
+    public void ver() {
+        consola.imprimir(tablero.toString());
+    }
+
     /*Método que realiza las acciones asociadas al comando 'describir jugador'.
      * Parámetro: comando introducido
      */
-    private void descJugador(String[] partes) throws MonopolyException {
+    @Override
+    public void descJugador(String[] partes) throws MonopolyException {
         for (Jugador j : jugadores) {
             if(j.getNombre().equalsIgnoreCase(partes[2])) {
                 consola.imprimir(j.describir());
@@ -318,7 +338,8 @@ public class Juego implements Comando {
     /*Método que realiza las acciones asociadas al comando 'describir avatar'.
      * Parámetro: id del avatar a describir.
      */
-    private void descAvatar(String ID) throws MonopolyException {
+    @Override
+    public void descAvatar(String ID) throws MonopolyException {
         for (Avatar a : avatares) {
             if(a.getId().equalsIgnoreCase(ID)) {
                 consola.imprimir(a.describir());
@@ -333,7 +354,8 @@ public class Juego implements Comando {
     /* Método que realiza las acciones asociadas al comando 'describir nombre_casilla'.
      * Parámetros: nombre de la casilla a describir.
      */
-    private void descCasilla(String nombre) throws MonopolyException {
+    @Override
+    public void descCasilla(String nombre) throws MonopolyException {
         Casilla c=tablero.encontrar_casilla(nombre);
         if(c == null){
             throw new CasillaNoExisteException("No existe la casilla " + nombre);
@@ -348,7 +370,8 @@ public class Juego implements Comando {
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'lanzar dados'.
-    private void lanzarDados(int d1, int d2) throws MonopolyException {
+    @Override
+    public void lanzarDados(int d1, int d2) throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -445,7 +468,8 @@ public class Juego implements Comando {
     /*Método que ejecuta todas las acciones realizadas con el comando 'comprar nombre_casilla'.
      * Parámetro: cadena de caracteres con el nombre de la casilla.
      */
-    private void comprar(String nombre) throws MonopolyException {
+    @Override
+    public void comprar(String nombre) throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -477,7 +501,9 @@ public class Juego implements Comando {
         consola.imprimir("El jugador "+actual.getNombre() + " compra la casilla "+ nombre + " por " + (long) propiedad.valor() + " €. Su fortuna actual es de "+ (long)actual.getFortuna()+ " €.");
     }
 
-    private void hipotecar(String nombre) throws MonopolyException {
+    @Override
+
+    public void hipotecar(String nombre) throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -515,7 +541,9 @@ public class Juego implements Comando {
         reintentarDeuda(actual);
     }
 
-    private void deshipotecar(String nombre) throws MonopolyException {
+    @Override
+
+    public void deshipotecar(String nombre) throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -552,7 +580,9 @@ public class Juego implements Comando {
         consola.imprimir(mensaje);
     }
 
-    private void estadisticasJugador(String nombre) throws MonopolyException {
+    @Override
+
+    public void estadisticasJugador(String nombre) throws MonopolyException {
 
         for (Jugador j : jugadores) {
 
@@ -565,7 +595,9 @@ public class Juego implements Comando {
         throw new ComandoInvalidoException("No existe el jugador " + nombre + ".");
     }
 
-    private void estadisticasGlobales() throws MonopolyException {
+    @Override
+
+    public void estadisticasGlobales() throws MonopolyException {
 
         if (jugadores.isEmpty()) {
             throw new AccionTurnoException("No hay jugadores.");
@@ -587,7 +619,8 @@ public class Juego implements Comando {
     }
 
     // Método que ejecuta el comando 'edificar <tipo>'.
-    private void edificar(String tipo) throws MonopolyException {
+    @Override
+    public void edificar(String tipo) throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -604,7 +637,8 @@ public class Juego implements Comando {
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel'.
-    private void salirCarcel() throws MonopolyException {
+    @Override
+    public void salirCarcel() throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -628,7 +662,8 @@ public class Juego implements Comando {
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
-    private void listarVenta() {
+    @Override
+    public void listarVenta() {
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
             for (Casilla c : lado) {
                 if (c instanceof Propiedad && ((Propiedad) c).getDuenho() == banca) {
@@ -640,7 +675,9 @@ public class Juego implements Comando {
 
     //metodo privado para mostrar el jugador actual
 
-    private void mostrarJugadorActual() throws MonopolyException {
+    @Override
+
+    public void mostrarJugadorActual() throws MonopolyException {
         if (jugadores.isEmpty()) {
             throw new AccionTurnoException("No hay jugadores");
         }
@@ -650,7 +687,8 @@ public class Juego implements Comando {
     }
 
     // Método que realiza las acciones asociadas al comando 'listar jugadores'.
-    private void listarJugadores() {
+    @Override
+    public void listarJugadores() {
         if (jugadores.isEmpty()){
             consola.imprimir("No hay jugadores");
         }else {
@@ -661,7 +699,8 @@ public class Juego implements Comando {
     }
 
     // Método que realiza las acciones asociadas al comando 'listar avatares'.
-    private void listarAvatares() {
+    @Override
+    public void listarAvatares() {
         if (avatares.isEmpty()){
             consola.imprimir("No hay avatares");
         }else {
@@ -672,7 +711,8 @@ public class Juego implements Comando {
     }
 
     // Método que realiza las acciones asociadas al comando 'acabar turno'.
-    private void acabarTurno() throws MonopolyException {
+    @Override
+    public void acabarTurno() throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -694,7 +734,8 @@ public class Juego implements Comando {
 
 
     //Metodo para leer y ejecutar comandos desde un .txt
-    private void ejecutarFichero(String fichero) throws MonopolyException {
+    @Override
+    public void ejecutarFichero(String fichero) throws MonopolyException {
         try {
             File archivo = new File(fichero);
             Scanner lector = new Scanner(archivo);
@@ -955,7 +996,10 @@ public class Juego implements Comando {
     }
 
 
-    private void declararBancarrota() throws MonopolyException {
+    @Override
+
+
+    public void declararBancarrota() throws MonopolyException {
 
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
@@ -1068,7 +1112,8 @@ public class Juego implements Comando {
     }
 
     // Método que ejecuta el comando 'vender <tipo> <casilla> <cantidad>'.
-    private void vender(String tipo, String nombreCasilla, int cantidad) throws MonopolyException {
+    @Override
+    public void vender(String tipo, String nombreCasilla, int cantidad) throws MonopolyException {
         if (jugadores.size() < 2) {
             throw new AccionTurnoException("Hacen falta al menos 2 jugadores para jugar.");
         }
@@ -1091,7 +1136,8 @@ public class Juego implements Comando {
     }
 
     // Método que realiza las acciones asociadas al comando 'listar edificios'.
-    private void listarEdificios() {
+    @Override
+    public void listarEdificios() {
         boolean hayEdificios = false;
 
         for (ArrayList<Casilla> lado : tablero.getPosiciones()) {
@@ -1110,7 +1156,8 @@ public class Juego implements Comando {
     }
 
     // Método que realiza las acciones asociadas al comando 'listar edificios <color>'.
-    private void listarEdificiosGrupo(String color) throws MonopolyException {
+    @Override
+    public void listarEdificiosGrupo(String color) throws MonopolyException {
         boolean existeGrupo = false;
         boolean puedeCasa = false, puedeHotel = false, puedePiscina = false, puedePista = false;
         boolean hayHipoteca = false;
